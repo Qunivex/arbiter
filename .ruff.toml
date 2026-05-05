@@ -1,0 +1,15 @@
+line-length = 100
+target-version = "py311"
+
+[lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "TCH", "ANN"]
+ignore = [
+    "E501",
+    "ANN101",  # missing type annotation for self
+    "ANN102",  # missing type annotation for cls
+]
+
+[lint.per-file-ignores]
+"tests/**" = ["ANN"]
+"tools/**" = ["ANN"]
+"alembic/**" = ["ANN", "F401"]

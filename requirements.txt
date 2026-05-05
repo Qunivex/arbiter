@@ -1,0 +1,15 @@
+# Core runtime dependencies (all packages + apps combined)
+# Install with:
+#   pip install -r requirements.txt
+#   pip install -e packages/shared -e packages/tenancy -e packages/audit_basic -e packages/core -e apps/pdp-server -e apps/admin-server
+
+pydantic>=2.0
+pydantic-settings>=2.0
+sqlalchemy>=2.0
+asyncpg>=0.29
+passlib[bcrypt]>=1.7
+redis[asyncio]>=5.0
+structlog>=24.0
+fastapi>=0.111
+uvicorn[standard]>=0.29
+alembic>=1.13

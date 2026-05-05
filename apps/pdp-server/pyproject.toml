@@ -1,0 +1,26 @@
+[project]
+name = "arbiter-pdp-server"
+version = "0.1.0"
+description = "FastAPI app — POST /v1/decide, health, metrics"
+requires-python = ">=3.11"
+dependencies = [
+    "arbiter-shared",
+    "arbiter-tenancy",
+    "arbiter-audit-basic",
+    "arbiter-core",
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.29",
+    "pydantic>=2.0",
+    "pydantic-settings>=2.0",
+    "sqlalchemy>=2.0",
+    "asyncpg>=0.29",
+    "redis[asyncio]>=5.0",
+    "structlog>=24.0",
+    "passlib[bcrypt]>=1.7",
+]
+
+[tool.uv.sources]
+arbiter-shared = { workspace = true }
+arbiter-tenancy = { workspace = true }
+arbiter-audit-basic = { workspace = true }
+arbiter-core = { workspace = true }

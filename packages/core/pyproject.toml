@@ -1,0 +1,16 @@
+[project]
+name = "arbiter-core"
+version = "0.1.0"
+description = "PDP decision pipeline, module registry, and circuit breaker"
+requires-python = ">=3.11"
+dependencies = [
+    "arbiter-shared",
+    "arbiter-tenancy",
+    "arbiter-audit-basic",
+    "structlog>=24.0",
+]
+
+[tool.uv.sources]
+arbiter-shared = { workspace = true }
+arbiter-tenancy = { workspace = true }
+arbiter-audit-basic = { workspace = true }
