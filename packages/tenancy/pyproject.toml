@@ -1,0 +1,18 @@
+[project]
+name = "arbiter-tenancy"
+version = "0.1.0"
+description = "Tenant management, API key validation, and entitlement resolution"
+requires-python = ">=3.11"
+dependencies = [
+    "arbiter-shared",
+    "sqlalchemy>=2.0",
+    "asyncpg>=0.29",
+    "passlib[bcrypt]>=1.7",
+    "redis[asyncio]>=5.0",
+    "pydantic>=2.0",
+    "pydantic-settings>=2.0",
+    "structlog>=24.0",
+]
+
+[tool.uv.sources]
+arbiter-shared = { workspace = true }

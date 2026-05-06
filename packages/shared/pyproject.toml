@@ -1,0 +1,8 @@
+[project]
+name = "arbiter-shared"
+version = "0.1.0"
+description = "Shared types, contracts, and protocols for Arbiter — no I/O"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.0",
+]
