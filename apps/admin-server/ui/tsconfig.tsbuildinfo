@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/api.ts","./src/main.tsx","./src/components/layout.tsx","./src/pages/agentdetail.tsx","./src/pages/approvalhistory.tsx","./src/pages/approvals.tsx","./src/pages/dashboard.tsx","./src/pages/decisions.tsx","./src/pages/login.tsx","./src/pages/tenantdetail.tsx","./src/pages/tenants.tsx"],"version":"5.9.3"}

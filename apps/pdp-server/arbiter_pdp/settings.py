@@ -2,13 +2,16 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_prefix="ARBITER_",
+        extra="ignore",
+    )
 
     database_url: str = "postgresql+asyncpg://arbiter:arbiter@localhost:5432/arbiter"
-    redis_url: str = "redis://localhost:6379"  # set to "" to disable Redis
-    secret_key: str = "dev-secret-key-change-in-prod"
+    redis_url: str = "redis://localhost:6379"
+    key_secret: str = "dev-key-secret-change-in-prod-please"
     log_level: str = "INFO"
-    log_format: str = "json"
 
 
 _settings: Settings | None = None

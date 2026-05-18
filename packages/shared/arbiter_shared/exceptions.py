@@ -1,26 +1,22 @@
 class ArbiterError(Exception):
-    """Base error for all Arbiter exceptions."""
+    pass
 
 
 class TenantNotFoundError(ArbiterError):
-    """Raised when a tenant cannot be resolved."""
+    pass
 
 
 class TenantInactiveError(ArbiterError):
-    """Raised when a tenant exists but is not active."""
+    pass
 
 
 class InvalidApiKeyError(ArbiterError):
-    """Raised when API key validation fails."""
+    pass
 
 
 class PolicyNotFoundError(ArbiterError):
-    """Raised when no active policy bundle exists for a tenant."""
+    pass
 
 
-class ModuleError(ArbiterError):
-    """Raised when a module encounters an unrecoverable error."""
-
-
-class CircuitOpenError(ArbiterError):
-    """Raised when a circuit breaker is open and the call is rejected."""
+class ApprovalError(ArbiterError):
+    pass

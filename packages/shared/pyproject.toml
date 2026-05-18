@@ -1,8 +1,15 @@
 [project]
 name = "arbiter-shared"
-version = "0.1.0"
-description = "Shared types, contracts, and protocols for Arbiter — no I/O"
+version = "0.2.0"
+description = "Shared types and exceptions"
 requires-python = ">=3.11"
 dependencies = [
     "pydantic>=2.0",
 ]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["arbiter_shared"]
