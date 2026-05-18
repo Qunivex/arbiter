@@ -3,9 +3,9 @@ from __future__ import annotations
 import uuid
 from datetime import datetime
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 class VerdictType(str, Enum):
@@ -13,8 +13,6 @@ class VerdictType(str, Enum):
     DENY = "DENY"
     TRANSFORM = "TRANSFORM"
     REQUIRE_APPROVAL = "REQUIRE_APPROVAL"
-    SHADOW = "SHADOW"
-    DEFER = "DEFER"
 
 
 class Verdict(BaseModel):
@@ -22,10 +20,7 @@ class Verdict(BaseModel):
     reason: str
     request_id: uuid.UUID
     policy_version: str
-    transformed_params: Optional[dict[str, Any]] = None
-    approval_request_id: Optional[uuid.UUID] = None
-    shadow_would_be: Optional[VerdictType] = None
+    transformed_params: dict[str, Any] | None = None
+    approval_request_id: uuid.UUID | None = None
     latency_ms: float
-    modules_invoked: list[str] = Field(default_factory=list)
-    modules_degraded: dict[str, str] = Field(default_factory=dict)
     issued_at: datetime

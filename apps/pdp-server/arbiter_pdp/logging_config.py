@@ -7,7 +7,7 @@ import sys
 import structlog
 
 
-def configure_logging(level: str = "INFO", fmt: str = "json") -> None:
+def configure_logging(level: str = "INFO", fmt: str = "console") -> None:
     logging.basicConfig(
         format="%(message)s",
         stream=sys.stdout,

@@ -1,7 +1,7 @@
 [project]
 name = "arbiter-audit-basic"
-version = "0.1.0"
-description = "Default audit writer — included in every tier"
+version = "0.2.0"
+description = "Async batched audit writer"
 requires-python = ">=3.11"
 dependencies = [
     "arbiter-shared",
@@ -12,3 +12,10 @@ dependencies = [
 
 [tool.uv.sources]
 arbiter-shared = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["arbiter_audit_basic"]

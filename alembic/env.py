@@ -11,6 +11,8 @@ from sqlalchemy.ext.asyncio import create_async_engine
 # Import all model metadata so Alembic can detect tables
 from arbiter_tenancy.models import Base as TenancyBase  # noqa: F401
 from arbiter_audit_basic.models import Base as AuditBase  # noqa: F401
+from arbiter_policy.models import PolicyBase  # noqa: F401
+from arbiter_core.approval import ApprovalBase  # noqa: F401
 
 config = context.config
 
@@ -18,7 +20,12 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 # Combine metadata from all packages
-target_metadata = [TenancyBase.metadata, AuditBase.metadata]
+target_metadata = [
+    TenancyBase.metadata,
+    AuditBase.metadata,
+    PolicyBase.metadata,
+    ApprovalBase.metadata,
+]
 
 DATABASE_URL = os.environ.get(
     "DATABASE_URL",
