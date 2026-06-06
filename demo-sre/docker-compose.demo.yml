@@ -1,0 +1,56 @@
+# Overlay docker-compose for the SRE-autopilot demo.
+#
+# Usage:
+#   docker compose \
+#       -f deploy/docker-compose.yml \
+#       -f demo-sre/docker-compose.demo.yml \
+#       up --build
+#
+# Brings up the mock DevOps MCP server, wires the Arbiter proxy at it, and
+# starts the agent container. The agent stays idle and is invoked by the
+# scenario scripts (or by `docker compose exec sre-autopilot …`).
+
+services:
+  devops-mcp:
+    build:
+      context: ../demo-sre/mcp_server
+    ports:
+      - "9001:9001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:9001/healthz').read()"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Override the existing proxy service so it points at the mock MCP server
+  # and lets the *agent* drive approval polling instead of the proxy.
+  proxy:
+    environment:
+      ARBITER_PDP_URL: http://pdp:8000
+      ARBITER_UPSTREAM_URL: http://devops-mcp:9001/mcp
+      ARBITER_FAIL_MODE: closed
+      ARBITER_APPROVAL_WAIT_SECONDS: 0    # agent polls on its own
+    depends_on:
+      pdp:
+        condition: service_healthy
+      devops-mcp:
+        condition: service_healthy
+
+  sre-autopilot:
+    build:
+      context: ../demo-sre/agent
+    environment:
+      ARBITER_PROXY_URL: http://proxy:9000
+      ARBITER_PDP_URL: http://pdp:8000
+      # LLM backend. Set ANTHROPIC_API_KEY *or* GOOGLE_API_KEY in your shell
+      # (or .env) — leave LLM_PROVIDER unset to auto-detect, or pin it.
+      LLM_PROVIDER: ${LLM_PROVIDER:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-4-5}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GOOGLE_MODEL: ${GOOGLE_MODEL:-gemini-2.0-flash}
+    entrypoint: ["sleep", "infinity"]
+    depends_on:
+      proxy:
+        condition: service_started

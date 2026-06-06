@@ -20,11 +20,13 @@ Configuration (env, all prefixed ARBITER_):
 from __future__ import annotations
 
 import asyncio
+import json
 from typing import Any
 
 import httpx
 import structlog
 from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 logger: structlog.stdlib.BoundLogger = structlog.get_logger(__name__)
@@ -116,12 +118,36 @@ async def healthz() -> dict[str, str]:
     return {"status": "ok"}
 
 
+def _verdict_headers(
+    verdict_type: str,
+    *,
+    reason: str | None = None,
+    transformed_args: dict | None = None,
+    approval_id: str | None = None,
+) -> dict[str, str]:
+    """Build the X-Arbiter-* response headers carrying the verdict.
+
+    Headers are the source of truth for the verdict so clients don't have to
+    diff request vs response bodies to detect TRANSFORM. Header values are
+    constrained to ASCII; the transformed-args header is compact JSON.
+    """
+    h: dict[str, str] = {"X-Arbiter-Verdict": verdict_type}
+    if reason:
+        # Strip non-ASCII to stay header-safe.
+        h["X-Arbiter-Reason"] = reason.encode("ascii", "replace").decode("ascii")
+    if transformed_args is not None:
+        h["X-Arbiter-Transformed-Args"] = json.dumps(transformed_args, separators=(",", ":"))
+    if approval_id:
+        h["X-Arbiter-Approval-Id"] = approval_id
+    return h
+
+
 @app.post("/mcp")
 async def mcp(
     request: Request,
     authorization: str | None = Header(default=None),
     x_arbiter_agent_id: str | None = Header(default=None),
-) -> dict:
+) -> JSONResponse:
     if not settings.upstream_url:
         raise HTTPException(status_code=500, detail="ARBITER_UPSTREAM_URL not configured")
     if not authorization or not authorization.startswith("Bearer "):
@@ -135,47 +161,70 @@ async def mcp(
     rpc_id = body.get("id")
     params = body.get("params") or {}
 
-    # Pass-through methods (initialize, tools/list, ping, etc.)
+    # Pass-through methods (initialize, tools/list, ping, etc.) — no verdict
+    # to attach, no headers to set.
     if method != "tools/call":
         try:
-            return await _forward(body)
+            return JSONResponse(content=await _forward(body))
         except httpx.HTTPError as exc:
-            return _err(rpc_id, -32000, f"upstream error: {exc}")
+            return JSONResponse(content=_err(rpc_id, -32000, f"upstream error: {exc}"))
 
     tool_name = params.get("name")
     arguments = params.get("arguments") or {}
     if not tool_name:
-        return _err(rpc_id, -32602, "tools/call: missing 'name'")
+        return JSONResponse(content=_err(rpc_id, -32602, "tools/call: missing 'name'"))
 
     verdict = await _decide(api_key, agent_id, tool_name, arguments)
     vtype = verdict.get("type")
+    reason = verdict.get("reason")
 
     if vtype == "ALLOW":
-        return await _forward(body)
+        return JSONResponse(
+            content=await _forward(body),
+            headers=_verdict_headers("ALLOW", reason=reason),
+        )
 
     if vtype == "TRANSFORM":
-        body["params"]["arguments"] = verdict.get("transformed_params") or arguments
-        return await _forward(body)
+        transformed = verdict.get("transformed_params") or arguments
+        body["params"]["arguments"] = transformed
+        return JSONResponse(
+            content=await _forward(body),
+            headers=_verdict_headers("TRANSFORM", reason=reason, transformed_args=transformed),
+        )
 
     if vtype == "REQUIRE_APPROVAL":
         approval_id = verdict.get("approval_request_id")
         if approval_id and settings.approval_wait_seconds > 0:
             status = await _poll_approval(api_key, approval_id)
             if status == "approved":
-                return await _forward(body)
-            return _err(
-                rpc_id, -32001, f"approval {status}",
-                {"approval_id": approval_id, "status": status, "reason": verdict.get("reason")},
+                # Approval resolved — the effective verdict is now ALLOW, but
+                # we keep the approval id in the headers for auditability.
+                return JSONResponse(
+                    content=await _forward(body),
+                    headers=_verdict_headers("ALLOW", reason=reason, approval_id=approval_id),
+                )
+            return JSONResponse(
+                content=_err(
+                    rpc_id, -32001, f"approval {status}",
+                    {"approval_id": approval_id, "status": status, "reason": reason},
+                ),
+                headers=_verdict_headers("REQUIRE_APPROVAL", reason=reason, approval_id=approval_id),
             )
-        return _err(
-            rpc_id, -32001, "approval required",
-            {"approval_id": approval_id, "reason": verdict.get("reason")},
+        return JSONResponse(
+            content=_err(
+                rpc_id, -32001, "approval required",
+                {"approval_id": approval_id, "reason": reason},
+            ),
+            headers=_verdict_headers("REQUIRE_APPROVAL", reason=reason, approval_id=approval_id),
         )
 
     # DENY or unknown verdict
-    return _err(
-        rpc_id, -32002, "denied by policy",
-        {"reason": verdict.get("reason"), "request_id": verdict.get("request_id")},
+    return JSONResponse(
+        content=_err(
+            rpc_id, -32002, "denied by policy",
+            {"reason": reason, "request_id": verdict.get("request_id")},
+        ),
+        headers=_verdict_headers("DENY", reason=reason),
     )
 
 

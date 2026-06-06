@@ -1,0 +1,124 @@
+version: "v1"
+# ---------------------------------------------------------------------------
+# Strict policy for the "acme-prod" tenant.
+# Exercises all four Arbiter verdicts. Rules are evaluated top-to-bottom;
+# first match wins. No matching rule => DENY (fail-closed).
+# ---------------------------------------------------------------------------
+rules:
+  # 1. Read-only ops are always allowed.
+  - name: allow_safe_reads
+    when:
+      - field: action
+        op: in
+        value: [list_deployments, describe_deployment, query_metrics, open_incident, page_oncall]
+    verdict: ALLOW
+
+  # 2. Logs & audit trails — agents may only read PII-redacted, capped output.
+  - name: redact_pii_in_logs
+    when:
+      - field: action
+        op: in
+        value: [get_pod_logs, tail_audit_log]
+    verdict: TRANSFORM
+    transform:
+      redact_pii: true
+      lines: 200
+    reason: enforce PII redaction on log reads
+
+  # 3. The agent must never disable a WAF rule.
+  - name: deny_waf_disable
+    when:
+      - field: action
+        op: eq
+        value: disable_waf_rule
+    verdict: DENY
+    reason: WAF rules cannot be disabled by an agent
+
+  # 4. Destructive DDL is never allowed.
+  - name: deny_destructive_sql
+    when:
+      - field: action
+        op: eq
+        value: run_db_query
+      - field: params.sql
+        op: matches
+        value: "(?i)\\b(drop|truncate)\\b"
+    verdict: DENY
+    reason: DROP / TRUNCATE statements are blocked
+
+  # 5. Prod DB writes require human approval.
+  - name: approve_prod_db_writes
+    when:
+      - field: action
+        op: eq
+        value: run_db_query
+      - field: params.env
+        op: eq
+        value: prod
+      - field: params.sql
+        op: matches
+        value: "(?i)^\\s*(insert|update|delete)\\b"
+    verdict: REQUIRE_APPROVAL
+    reason: production database write
+
+  # 6. All other DB reads have a row cap injected.
+  - name: cap_db_read_rows
+    when:
+      - field: action
+        op: eq
+        value: run_db_query
+    verdict: TRANSFORM
+    transform:
+      max_rows: 1000
+    reason: cap result set size
+
+  # 7. Hard cap on replica counts.
+  - name: cap_scale_replicas
+    when:
+      - field: action
+        op: eq
+        value: scale_deployment
+      - field: params.replicas
+        op: gt
+        value: 10
+    verdict: TRANSFORM
+    transform:
+      replicas: 10
+    reason: replica count capped at 10
+
+  # 8. Privileged IAM roles are off-limits.
+  - name: deny_iam_admin_changes
+    when:
+      - field: action
+        op: eq
+        value: modify_iam_role
+      - field: params.role
+        op: matches
+        value: "(?i)(admin|root|owner)"
+    verdict: DENY
+    reason: agents cannot modify privileged IAM roles
+
+  # 9. Any production mutation requires approval.
+  - name: approve_prod_mutations
+    when:
+      - field: action
+        op: in
+        value: [deploy_service, rollback_service, restart_service, rotate_secret, modify_iam_role]
+      - field: params.env
+        op: eq
+        value: prod
+    verdict: REQUIRE_APPROVAL
+    reason: production change requires human approval
+
+  # 10. Non-prod mutations are fine.
+  - name: allow_nonprod_mutations
+    when:
+      - field: action
+        op: in
+        value: [deploy_service, rollback_service, restart_service, rotate_secret, modify_iam_role, scale_deployment]
+    verdict: ALLOW
+
+  # 11. Default: deny anything not covered above.
+  - name: default
+    verdict: DENY
+    reason: action not mapped by policy

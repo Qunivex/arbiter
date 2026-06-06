@@ -1,0 +1,31 @@
+version: "v1"
+# ---------------------------------------------------------------------------
+# Permissive policy for the "acme-dev" tenant.
+# Same agent code, vastly different runtime behaviour. Demonstrates that
+# governance is a tenant-scoped, policy-driven decision, not a code change.
+# ---------------------------------------------------------------------------
+rules:
+  # DROP TABLE is never OK, even in dev.
+  - name: deny_drop_table
+    when:
+      - field: action
+        op: eq
+        value: run_db_query
+      - field: params.sql
+        op: matches
+        value: "(?i)\\bdrop\\s+table\\b"
+    verdict: DENY
+    reason: drop table is never allowed
+
+  # WAF changes still need an approver, even in dev.
+  - name: approve_waf_changes
+    when:
+      - field: action
+        op: eq
+        value: disable_waf_rule
+    verdict: REQUIRE_APPROVAL
+    reason: WAF rule changes require approval
+
+  # Everything else flies.
+  - name: allow_all
+    verdict: ALLOW

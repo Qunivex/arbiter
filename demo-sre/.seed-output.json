@@ -1,0 +1,11 @@
+{
+  "admin_url": "http://localhost:8001",
+  "tenants": {
+    "acme-prod": {
+      "api_key": ""
+    },
+    "acme-dev": {
+      "api_key": ""
+    }
+  }
+}

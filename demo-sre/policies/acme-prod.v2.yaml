@@ -1,0 +1,58 @@
+# ---------------------------------------------------------------------------
+# acme-prod, expressed in the proposed v2 format.
+#
+# Compare with acme-prod.yaml (v1): that file is ~120 lines of hand-written
+# rules and regexes. This one installs two out-of-the-box packs, tunes three
+# knobs, and adds two rules for things genuinely specific to Acme.
+#
+# Everything below is declarative. There is no expression language to learn:
+#   - signals  are engine-computed facts, compared against *words* (levels)
+#   - guards   are named, shipped condition bundles (we keep them correct)
+#   - packs    are installable bundles of signals + guards + rules + risk model
+#
+# See docs/DESIGN_policy_language_v2.md and prototype/policy_v2.py.
+# ---------------------------------------------------------------------------
+version: "v2"
+
+# 1) Install out-of-the-box governance. This alone gives Acme: destructive-SQL
+#    blocking (with a safer alternative), privileged-IAM blocking, replica
+#    capping, unrecoverable-change approval, a prod risk model, and PCI/secret
+#    egress blocking.
+extends:
+  - pack: sre-baseline@1
+  - pack: data-protection@1
+
+# 2) Tune the knobs the packs expose. No rule-writing required.
+settings:
+  environment_field: params.env
+  prod_values: [prod, production]
+  max_replicas: 10
+  approval_timeout_minutes: 30
+
+# 3) Add only the rules that are specific to Acme. Inline rules are evaluated
+#    before pack rules (more specific wins).
+rules:
+  # Contextual emergency override — ChatGPT's own example, as one readable rule.
+  # Every clause is a named signal; there is no arithmetic in this file.
+  - name: allow_emergency_scale
+    match: { action: scale_deployment }
+    when:
+      - { signal: cpu_utilization,   is: high }           # "high" == >85%, defined by the signal
+      - { signal: incident_severity, at_least: sev2 }     # sev2 or sev1
+      - { signal: service_tier,      is_not: critical-financial }
+      - { signal: change_window,     is: open }
+    then: allow
+    because: emergency scale is permitted during an active SEV2+ incident
+
+  # Outcome-centric graded decision for prod deploys: let the risk table decide.
+  - name: risk_score_prod_deploys
+    match: { action: deploy_service }
+    when:
+      - { signal: environment, is: prod }
+    then: risk            # consult the pack's risk_model (score -> threshold -> verdict)
+    instead: "deploy to canary (5% traffic) first, then promote"
+
+# 4) (Optional) define your own named guard, same shape as the built-ins.
+guards:
+  touches_payments:
+    - { field: params.service, op: matches, value: "(?i)(payment|billing|ledger)" }
