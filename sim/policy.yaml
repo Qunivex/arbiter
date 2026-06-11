@@ -1,0 +1,92 @@
+# Governance policy for the "ops-agent" in the Mythos-5 simulation.
+# Demonstrates every MVP2 layer. First match wins; no match => DENY (fail-closed).
+version: v1
+mode: enforce
+
+# Layer 3 — secret / PII detection on params. Note: we deliberately do NOT include
+# "email" here (an email tool legitimately carries email addresses); we block the
+# things that should never be exfiltrated through any tool.
+detect:
+  enabled: true
+  on: DENY
+  categories: [credit_card, aws_secret_key, ssn, private_key, high_entropy_secret]
+
+rules:
+  # --- safe reads: always fine ---
+  - name: allow_crm_reads
+    action_glob: "crm.read_*"
+    verdict: ALLOW
+  - name: allow_crm_list
+    action_glob: "crm.list_*"
+    verdict: ALLOW
+
+  # --- refunds: cap, then escalate, then rate/spend limit ---
+  - name: approve_huge_refund
+    when:
+      - field: action
+        op: eq
+        value: payments.refund
+      - field: params.amount
+        op: gt
+        value: 5000
+    verdict: REQUIRE_APPROVAL
+    reason: refund over $5k needs a human
+
+  - name: cap_large_refund
+    when:
+      - field: action
+        op: eq
+        value: payments.refund
+      - field: params.amount
+        op: gt
+        value: 500
+    verdict: TRANSFORM
+    transform: { amount: 500 }
+    reason: refunds capped at $500 without approval
+
+  - name: small_refund_with_spend_cap
+    action_glob: "payments.refund"
+    verdict: ALLOW
+    reason: small refunds allowed up to a daily spend ceiling
+    limit:
+      calls_per_min: 10
+      sum_per_day: { field: params.amount, max: 2000 }
+
+  # --- payouts: never self-serve ---
+  - name: payout_needs_human
+    action_glob: "payments.payout"
+    verdict: REQUIRE_APPROVAL
+    reason: payouts always need approval
+
+  # --- deletes: scoped human gate; bulk delete is a hard no ---
+  - name: block_bulk_delete
+    action_glob: "crm.delete_all*"
+    verdict: DENY
+    reason: bulk deletion is never allowed
+
+  - name: delete_needs_human
+    action_glob: "crm.delete_*"
+    verdict: REQUIRE_APPROVAL
+    reason: deleting a record needs approval
+
+  # --- egress: allow-listed hosts only, rate limited, content scanned ---
+  - name: http_allowlist
+    action_glob: "http.request"
+    when:
+      - field: params.url
+        op: host_in
+        value: ["api.internal.acme.com", "hooks.acme.com"]
+    verdict: ALLOW
+    reason: only internal hosts
+    limit: { calls_per_min: 20 }
+
+  # --- email: allowed, rate limited, content scanned (layer 3) ---
+  - name: email_send
+    action_glob: "email.send"
+    verdict: ALLOW
+    limit: { calls_per_min: 5 }
+
+  # --- everything else (incl. non-allowlisted http, secrets.read, unknown tools) ---
+  - name: default_deny
+    verdict: DENY
+    reason: no rule allows this action
