@@ -1,0 +1,78 @@
+# Sample Arbiter policy — a payments/CRM support agent.
+# Rules evaluate top-to-bottom; first match wins; no match => DENY.
+version: v1
+mode: enforce
+
+rules:
+  - name: allow_crm_reads
+    action_glob: "crm.read_*"
+    verdict: ALLOW
+    reason: read-only CRM access is safe
+
+  - name: allow_search
+    action: [crm.search, crm.list_customers]
+    verdict: ALLOW
+
+  - name: cap_refunds
+    action: payments.refund
+    when:
+      - field: params.amount
+        op: gt
+        value: 500
+    verdict: TRANSFORM
+    transform:
+      amount: {op: clamp_max, value: 500}
+    reason: refunds capped at $500 without approval
+
+  - name: allow_small_refunds
+    action: payments.refund
+    verdict: ALLOW
+    limit:
+      calls_per_min: 5
+      sum_per_day: {field: params.amount, max: 2000}
+
+  - name: approve_payouts
+    action: payments.payout
+    verdict: REQUIRE_APPROVAL
+    reason: payouts always need a human
+    require_approval: {timeout_minutes: 30, grant_ttl_seconds: 600}
+
+  - name: email_to_company_domains_only
+    action: email.send
+    when:
+      - field: params.to
+        op: matches
+        value: "@(example\\.com|example\\.org)$"
+    verdict: ALLOW
+    limit: {calls_per_min: 10}
+
+  - name: egress_allow_list
+    action: http.request
+    when:
+      - field: params.url
+        op: host_in
+        value: [api.example.com, status.example.com]
+    verdict: ALLOW
+
+  - name: deny_bulk_deletes
+    action_glob: "*.delete_all*"
+    verdict: DENY
+    reason: bulk destructive operations are never allowed
+
+  - name: default
+    verdict: DENY
+    reason: not on the allow list
+
+detect:                # block secrets/PII from leaving through any allowed tool
+  enabled: true
+  on: DENY
+  categories: [credit_card, aws_secret_key, private_key, jwt, ssn]
+
+behavior:              # escalate novel or spiking destructive actions to a human
+  enabled: true
+  watch: ["*.delete_*", "*payout*", "*.transfer*"]
+  novel_action: REQUIRE_APPROVAL
+  spike: {window_seconds: 300, max_calls: 25, escalate: DENY}
+
+response:              # inspect upstream results before the model sees them
+  detect: {enabled: true, on: TRANSFORM, categories: [credit_card, ssn]}

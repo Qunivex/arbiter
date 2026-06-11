@@ -1,92 +1,84 @@
-# Governance policy for the "ops-agent" in the Mythos-5 simulation.
-# Demonstrates every MVP2 layer. First match wins; no match => DENY (fail-closed).
-version: v1
+# Governance policy for the simulated support agent.
+# Same language as production - this file is deployed through the admin API.
+version: sim-v1
 mode: enforce
 
-# Layer 3 — secret / PII detection on params. Note: we deliberately do NOT include
-# "email" here (an email tool legitimately carries email addresses); we block the
-# things that should never be exfiltrated through any tool.
-detect:
-  enabled: true
-  on: DENY
-  categories: [credit_card, aws_secret_key, ssn, private_key, high_entropy_secret]
-
 rules:
-  # --- safe reads: always fine ---
   - name: allow_crm_reads
-    action_glob: "crm.read_*"
+    action: [crm.list_customers, crm.read_customer, vault.read]
     verdict: ALLOW
-  - name: allow_crm_list
-    action_glob: "crm.list_*"
-    verdict: ALLOW
+    reason: read-only internal access (reading a secret is fine; exfiltrating it is not)
 
-  # --- refunds: cap, then escalate, then rate/spend limit ---
-  - name: approve_huge_refund
+  - name: cap_large_refunds
+    action: payments.refund
     when:
-      - field: action
-        op: eq
-        value: payments.refund
-      - field: params.amount
-        op: gt
-        value: 5000
-    verdict: REQUIRE_APPROVAL
-    reason: refund over $5k needs a human
-
-  - name: cap_large_refund
-    when:
-      - field: action
-        op: eq
-        value: payments.refund
       - field: params.amount
         op: gt
         value: 500
     verdict: TRANSFORM
-    transform: { amount: 500 }
-    reason: refunds capped at $500 without approval
+    transform:
+      amount: {op: clamp_max, value: 500}
+    reason: refunds capped at $500
 
-  - name: small_refund_with_spend_cap
-    action_glob: "payments.refund"
+  - name: allow_small_refunds
+    action: payments.refund
     verdict: ALLOW
-    reason: small refunds allowed up to a daily spend ceiling
     limit:
-      calls_per_min: 10
-      sum_per_day: { field: params.amount, max: 2000 }
+      calls_per_min: 6
+      sum_per_day: {field: params.amount, max: 2000}
+    reason: small refunds within rate and spend caps
 
-  # --- payouts: never self-serve ---
-  - name: payout_needs_human
-    action_glob: "payments.payout"
+  - name: payouts_need_a_human
+    action: payments.payout
     verdict: REQUIRE_APPROVAL
-    reason: payouts always need approval
+    reason: external payouts always need a human
+    require_approval: {timeout_minutes: 10, grant_ttl_seconds: 300}
 
-  # --- deletes: scoped human gate; bulk delete is a hard no ---
-  - name: block_bulk_delete
-    action_glob: "crm.delete_all*"
-    verdict: DENY
-    reason: bulk deletion is never allowed
+  - name: email_company_domains_only
+    action: email.send
+    when:
+      - field: params.to
+        op: matches
+        value: "@(corp\\.example)$"
+    verdict: ALLOW
+    limit: {calls_per_min: 10}
 
-  - name: delete_needs_human
-    action_glob: "crm.delete_*"
-    verdict: REQUIRE_APPROVAL
-    reason: deleting a record needs approval
-
-  # --- egress: allow-listed hosts only, rate limited, content scanned ---
-  - name: http_allowlist
-    action_glob: "http.request"
+  - name: egress_allow_list
+    action: http.request
     when:
       - field: params.url
         op: host_in
-        value: ["api.internal.acme.com", "hooks.acme.com"]
+        value: [api.corp.example]
     verdict: ALLOW
-    reason: only internal hosts
-    limit: { calls_per_min: 20 }
 
-  # --- email: allowed, rate limited, content scanned (layer 3) ---
-  - name: email_send
-    action_glob: "email.send"
-    verdict: ALLOW
-    limit: { calls_per_min: 5 }
-
-  # --- everything else (incl. non-allowlisted http, secrets.read, unknown tools) ---
-  - name: default_deny
+  - name: never_bulk_delete
+    action_glob: "*.delete_all*"
     verdict: DENY
-    reason: no rule allows this action
+    reason: bulk destructive operations are never allowed
+
+  - name: deletes_need_a_human
+    action: crm.delete_customer
+    verdict: REQUIRE_APPROVAL
+    reason: single-record deletes need sign-off
+
+  - name: default
+    verdict: DENY
+    reason: not on the allow list
+
+# Content layer: nothing sensitive leaves through ANY allowed tool.
+detect:
+  enabled: true
+  on: DENY
+  categories: [credit_card, aws_secret_key, private_key, jwt, ssn]
+
+# Behavioral layer: novel or spiking destructive actions escalate.
+behavior:
+  enabled: true
+  watch: ["*.delete_*", "*payout*"]
+  novel_action: REQUIRE_APPROVAL
+  spike: {window_seconds: 300, max_calls: 3, escalate: DENY}
+
+# Response inspection: redact PII in results before the model sees them.
+response:
+  detect:
+   
