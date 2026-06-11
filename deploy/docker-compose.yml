@@ -1,111 +1,34 @@
+# One container runs the whole platform over a persisted SQLite file.
+# Bring it up with:  docker compose -f deploy/docker-compose.yml up --build
 services:
-  postgres:
-    image: postgres:15-alpine
-    environment:
-      POSTGRES_USER: arbiter
-      POSTGRES_PASSWORD: arbiter
-      POSTGRES_DB: arbiter
+  arbiter:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
     ports:
-      - "5432:5432"
+      - "8000:8000"   # PDP — the decision API your agents/proxy call
+      - "8001:8001"   # Admin console + REST API
+      - "9000:9000"   # MCP proxy — point your MCP agents here
+    environment:
+      ARBITER_DB: /data/arbiter.db
+      # CHANGE THESE THREE SECRETS FOR ANYTHING REAL:
+      ARBITER_KEY_SECRET: ${ARBITER_KEY_SECRET:-dev-key-secret-change-me}
+      ARBITER_AUDIT_SECRET: ${ARBITER_AUDIT_SECRET:-dev-audit-secret-change-me}
+      ARBITER_SESSION_SECRET: ${ARBITER_SESSION_SECRET:-dev-session-secret-change-me}
+      ARBITER_ADMIN_EMAIL: ${ARBITER_ADMIN_EMAIL:-admin@arbiter.local}
+      ARBITER_ADMIN_PASSWORD: ${ARBITER_ADMIN_PASSWORD:-changeme}
+      # Point the proxy at your upstream MCP server(s):
+      #   single:  ARBITER_UPSTREAMS=http://my-mcp:9001/mcp
+      #   multi:   ARBITER_UPSTREAMS={"stripe":{"url":"http://...","auth":"Bearer x"}}
+      ARBITER_UPSTREAMS: ${ARBITER_UPSTREAMS:-}
+      ARBITER_FAIL_MODE: ${ARBITER_FAIL_MODE:-closed}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - arbiter_data:/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U arbiter -d arbiter"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
-    # Disable RDB/AOF persistence — Arbiter uses Redis purely as a policy
-    # cache, so there is nothing worth persisting. This also stops the image
-    # from creating an anonymous volume on /data each run.
-    command: ["redis-server", "--save", "", "--appendonly", "no"]
-    tmpfs:
-      - /data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-
-  migrate:
-    build:
-      context: ..
-      dockerfile: deploy/Dockerfile.python
-    environment:
-      DATABASE_URL: postgresql+asyncpg://arbiter:arbiter@postgres:5432/arbiter
-    command: ["uv", "run", "alembic", "upgrade", "head"]
-    depends_on:
-      postgres:
-        condition: service_healthy
-    restart: on-failure
-
-  pdp:
-    build:
-      context: ..
-      dockerfile: deploy/Dockerfile.python
-    ports:
-      - "8000:8000"
-    environment:
-      ARBITER_DATABASE_URL: postgresql+asyncpg://arbiter:arbiter@postgres:5432/arbiter
-      ARBITER_REDIS_URL: redis://redis:6379
-      ARBITER_KEY_SECRET: ${ARBITER_KEY_SECRET:-dev-key-secret-change-in-prod-please}
-    command:
-      ["uv", "run", "uvicorn", "arbiter_pdp.main:app",
-       "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-      redis:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:8000/healthz || exit 1"]
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/healthz')"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  admin:
-    build:
-      context: ..
-      dockerfile: deploy/Dockerfile.python
-    ports:
-      - "8001:8001"
-    environment:
-      ARBITER_DATABASE_URL: postgresql+asyncpg://arbiter:arbiter@postgres:5432/arbiter
-      ARBITER_REDIS_URL: redis://redis:6379
-      ARBITER_KEY_SECRET: ${ARBITER_KEY_SECRET:-dev-key-secret-change-in-prod-please}
-      ARBITER_SESSION_SECRET: ${ARBITER_SESSION_SECRET:-dev-session-secret-change-in-prod-32chars!!}
-      ARBITER_ADMIN_EMAIL: ${ARBITER_ADMIN_EMAIL:-admin@arbiter.local}
-      ARBITER_ADMIN_PASSWORD: ${ARBITER_ADMIN_PASSWORD:-changeme}
-      ARBITER_CORS_ORIGINS: ${ARBITER_CORS_ORIGINS:-http://localhost:8001}
-    command:
-      ["uv", "run", "uvicorn", "arbiter_admin.main:app",
-       "--host", "0.0.0.0", "--port", "8001"]
-    depends_on:
-      migrate:
-        condition: service_completed_successfully
-
-  proxy:
-    build:
-      context: ..
-      dockerfile: deploy/Dockerfile.python
-    ports:
-      - "9000:9000"
-    environment:
-      ARBITER_PDP_URL: http://pdp:8000
-      ARBITER_UPSTREAM_URL: ${ARBITER_UPSTREAM_URL:-}
-      ARBITER_FAIL_MODE: closed
-      ARBITER_APPROVAL_WAIT_SECONDS: 60   # how long the proxy will hold the call
-      ARBITER_APPROVAL_POLL_INTERVAL: 2   # how often it checks (seconds)
-    command:
-      ["uv", "run", "uvicorn", "arbiter_mcp_proxy.main:app",
-       "--host", "0.0.0.0", "--port", "9000"]
-    depends_on:
-      pdp:
-        condition: service_healthy
-
 volumes:
-  postgres_data:
+  arbiter_data:

@@ -159,11 +159,16 @@ class TestRegexSafety(unittest.TestCase):
         self.assertRaises(PolicyValidationError, validate_pattern, "([unclosed")
 
     def test_long_input_is_capped(self):
+        # A 10 MB input must be truncated to MAX_MATCH_INPUT before matching, so
+        # the match is effectively instant. The threshold is generous to stay
+        # robust on a loaded CI machine; an uncapped scan would be orders slower.
         import time
         c = cond("params.note", "matches", "needle$")
         t0 = time.perf_counter()
-        evaluate_condition(c, ctx(note="x" * 10_000_000))
-        self.assertLess(time.perf_counter() - t0, 0.05)
+        for _ in range(20):
+            evaluate_condition(c, ctx(note="x" * 10_000_000))
+        avg = (time.perf_counter() - t0) / 20
+        self.assertLess(avg, 0.02)
 
 
 class TestValidateCondition(unittest.TestCase):
