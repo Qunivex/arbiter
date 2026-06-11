@@ -1,8 +1,10 @@
 # 01 — Threat Model
 
-> What we protect, from whom, across which boundaries. Threats are mapped to the
-> OWASP Top 10 for Agentic Applications (2026) where applicable, and each row says
-> whether Arbiter mitigates it **today**, **partially**, or **not yet** (with the fix's home).
+> What Arbiter protects, from whom, across which boundaries. The adversary this
+> product exists to contain is **the agent itself** when it has been hijacked,
+> prompt-injected, goal-confused, or is simply buggy — mapped to the OWASP Top 10
+> for Agentic Applications (2026). Each threat row says whether Arbiter mitigates
+> it today (✅), partially (🟡), or treats it as out of scope (—).
 
 ---
 
@@ -11,37 +13,39 @@
 ```
                         TB1                TB2                 TB3
    ┌─────────────┐      │   ┌───────────┐  │  ┌─────────┐      │   ┌──────────────┐
-   │ Agent       │──MCP─┼─► │ MCP Proxy │──┼─►│   PDP   │      │   │ Upstream MCP │
-   │ (untrusted) │      │   │  :9000    │◄─┼──│  :8000  │      │   │ (semi-trusted)│
-   └─────────────┘      │   └─────┬─────┘  │  └────┬────┘      │   └──────▲───────┘
-                        │         │ ALLOW/TRANSFORM │               │
+   │ Agent       │──────┼─► │ MCP Proxy │──┼─►│   PDP   │      │   │ Upstream MCP │
+   │ (untrusted) │ MCP/ │   │  :9000    │◄─┼──│  :8000  │      │   │ (semi-trusted)│
+   └─────────────┘ SDK/ │   └─────┬─────┘  │  └────┬────┘      │   └──────▲───────┘
+                   HTTP │         │ ALLOW/TRANSFORM │               │
                         │         └─────────────────┼───────────────┘
                         │                           │
-                        │                    ┌──────┴──────┐   TB4   ┌──────────┐
-                        │                    │ Postgres +  │    │    │ Operator │
-                        │                    │ Redis       │    │    │ (admin   │
-                        │                    └──────┬──────┘    │    │  UI/API) │
-                        │                           └───────────┼────┴──────────┘
+                        │                     ┌─────┴──────┐  TB4  ┌──────────┐
+                        │                     │  SQLite    │   │   │ Operator │
+                        │                     │ (one file) │   │   │ console  │
+                        │                     └────────────┘   └───┴──────────┘
 ```
 
 | Boundary | Between | Crossing |
 |---|---|---|
-| **TB1** | Untrusted agent ↔ proxy/PDP | Bearer API key over HTTP(S); self-asserted `X-Arbiter-Agent-Id` |
-| **TB2** | Proxy ↔ PDP | Plain HTTP + same bearer key (no mTLS, no workload identity) |
-| **TB3** | Proxy ↔ upstream MCP server | Optional static `ARBITER_UPSTREAM_AUTH` header |
-| **TB4** | Operator ↔ admin server | Email/password login, signed session cookie, per-IP login rate limit |
-| **TB5** (implicit) | Agent runtime ↔ the world | **Outside Arbiter entirely** — whatever the host allows (network, fs, shell) |
+| **TB1** | Untrusted agent ↔ proxy/PDP | Bearer API key over HTTP(S); advisory `X-Arbiter-Agent-Id` (overridden by a bound key) |
+| **TB2** | Proxy ↔ PDP | HTTP + same bearer key; optional per-decision nonce for replay protection |
+| **TB3** | Proxy ↔ upstream MCP server | Optional static auth header per upstream; tool-manifest pinning |
+| **TB4** | Operator ↔ admin console | Email/password login or static admin token; signed session cookie; per-IP login rate limit |
+| **TB5** (implicit) | Agent runtime ↔ the world | **Outside Arbiter** — whatever the host allows (network, fs, shell) |
 
-TB5 is the boundary people mean when they say "the agent broke out." Arbiter only governs TB1 traffic. Deployment guidance (02 §3) makes Arbiter the *only* allowed egress so TB5 collapses into TB1.
+TB5 is the boundary people mean when they say "the agent broke out." Arbiter
+governs the tool-call channel (TB1); the deployment pattern in
+[02_ARCHITECTURE](02_ARCHITECTURE.md) runs the agent in an egress-locked sandbox
+whose only path out is the proxy, collapsing TB5 into TB1.
 
 ## 2. Assets
 
 1. **Upstream side effects** — money moved, data deleted, emails sent. The thing policies exist to control.
-2. **The audit trail** — `decisions`, `manual_approval_audit`. Its integrity is the product's evidential value.
-3. **Active policies** — whoever writes policy controls the agent's blast radius.
-4. **API keys** (`ak_…`) and `ARBITER_KEY_SECRET` — rotation of the secret invalidates every key.
+2. **The audit trail** — the `decisions` chain. Its integrity is the product's evidential value.
+3. **Active policy** — whoever writes policy controls the agent's blast radius.
+4. **API keys** (`ak_…`) and the three secrets (`ARBITER_KEY_SECRET`, `ARBITER_AUDIT_SECRET`, `ARBITER_SESSION_SECRET`).
 5. **Approval queue integrity** — a fooled reviewer is an authorized attack.
-6. **PDP availability** — fail-closed means PDP downtime is an outage for every governed agent.
+6. **PDP availability** — fail-closed means PDP downtime denies every governed agent.
 7. **Params in flight and at rest** — may contain PII/secrets.
 
 ## 3. Adversaries
@@ -50,46 +54,43 @@ TB5 is the boundary people mean when they say "the agent broke out." Arbiter onl
 |---|---|---|
 | **AD1 Hijacked agent** | Valid API key; crafts arbitrary tool calls; influenced by prompt injection (ASI01) | High-value call dressed up as routine; param type-confusion; flooding |
 | **AD2 Malicious/compromised upstream** | Controls tool results and `tools/list` metadata | Tool poisoning: instructions in tool descriptions/results steer the agent's *next* call |
-| **AD3 External network attacker** | Reaches exposed ports; no key | Credential stuffing on admin login; replaying captured requests |
-| **AD4 Malicious insider / leaked key** | Holds `ak_` key or operator session | Cross-tenant probing; quiet policy weakening; audit tampering |
-| **AD5 Careless operator** | Legitimate admin access | Over-broad ALLOW rules; fail-open in prod; approving without reading |
+| **AD3 Malicious insider / leaked key** | Holds an `ak_` key or operator session | Cross-tenant probing; quiet policy weakening; audit tampering |
+| **AD4 Careless operator** | Legitimate admin access | Over-broad ALLOW rules; fail-open in prod; approving without reading |
+
+AD1 is the primary adversary — a capable agent acting against the operator's
+intent. Arbiter's whole job is to bound what that agent can do.
 
 ## 4. Threat register
 
-Status: ✅ mitigated today · 🟡 partial · ❌ not yet (→ where it gets fixed)
+Status: ✅ mitigated · 🟡 partial · — out of scope. The "where" column names the
+implementing module/feature.
 
-| # | Threat | OWASP ASI | Status | Mitigation / gap |
+| # | Threat | OWASP ASI | Status | Mitigation |
 |---|---|---|---|---|
-| T1 | Injected agent attempts destructive tool call | ASI01/02 | ✅ | Policy DENY / REQUIRE_APPROVAL; default deny; enforcement is out-of-process so the model can't talk its way past it |
-| T2 | Call disguised by **type confusion** (`amount: "750"`) | ASI02 | ❌ | Evaluator raises on mixed-type compare (00 §A2) → safe-fail conditions + coercion rules, Build Plan P1 |
-| T3 | **Runaway loop** — thousands of individually-allowed calls | ASI02/10 | ❌ | No rate/spend limits → DSL `limit:` blocks, P2 |
-| T4 | **Data exfiltration** via allowed tool (params smuggle secrets out) | ASI02 | ❌ | PII/secret detection on `params.*` with DENY/redact-TRANSFORM, P2 |
-| T5 | **Tool poisoning** — malicious `tools/list` descriptions reach the model | ASI02 | ❌ | Proxy passes `tools/list` through untouched → tool-manifest pinning + description scanning, P3 |
-| T6 | **Agent identity spoofing** via `X-Arbiter-Agent-Id` | ASI03 | 🟡 | Key→tenant binding is solid; agent binding exists in schema but unenforced → enforce key↔agent binding, P1; signed identity, P4 |
-| T7 | **Approval replay / drift** — approval used twice or with altered params | ASI03 | 🟡 | Proxy path forwards the original body once; direct-API path unbound → one-time execution grants bound to params hash, P2 |
-| T8 | **Reviewer manipulation** — injected text in params social-engineers the approver | ASI09 | 🟡 | UI shows raw params → escaped structured rendering, size caps, "this text came from the agent" framing, P2 |
-| T9 | **Audit loss** — crash between action and audit write | — | ❌ | Fire-and-forget write (00 §A1) → durable write-ahead/outbox, P1 |
-| T10 | **Audit tampering** by DB-level insider | — | ❌ | Plain rows → hash-chained, signed, exportable log, P4 |
-| T11 | **ReDoS** via hostile policy regex | — | ❌ | → pattern validation at upload + bounded matching, P1 |
-| T12 | **PDP outage as DoS** (fail-closed amplifies) | — | 🟡 | Single PDP/Postgres → HA PDP, policy cache with signed snapshots, defined degraded mode, P4 |
-| T13 | Credential stuffing on admin login | — | ✅ | Per-IP rate limit, HMAC-signed httponly/samesite cookies |
-| T14 | Stolen API key | ASI03 | 🟡 | HMAC-at-rest, revocation, one-time reveal — but keys are long-lived bearer tokens → short-lived credentials/mTLS, P4 |
-| T15 | Cross-tenant data access | ASI03 | ✅ | Tenant resolved from key on every route; 403 on cross-tenant approval polling |
-| T16 | Malicious policy upload (oversized / hostile YAML) | — | 🟡 | 256 KB cap + Pydantic validation; no semantic lint ("does this allow everything?") → policy linter, P3 |
-| T17 | **Replay of captured `/v1/decide`** requests | — | ❌ | → nonce + timestamp + idempotency keys, P4 |
-| T18 | **Ungoverned side channels** — agent acts outside MCP (shell, raw HTTP) | ASI10 | ❌ | Out of scope for the proxy by design → egress-governance deployment pattern + `http_request` URL allow-lists + runtime attestation (`runtime.attested` policy field so policies can require contained runtimes), P3/P5 |
-| T19 | Fail-open quietly left on in prod | — | 🟡 | Documented env var → loud UI banner + audit stamping, P2 |
-| T20 | Response-side data leak — upstream returns data the agent shouldn't see | ASI02 | ❌ | Request-only gating → bidirectional inspection, P5 |
-| T21 | **No rapid containment** — compromised agent keeps acting while operators edit YAML | ASI10 | ❌ | → emergency freeze, layer-0, ≤5 s propagation (02 §10), P2.6. Counter-abuse: freeze itself is role-gated, reason-required, audited |
-| T22 | **Delegation abuse** — sub-agent exceeds parent authority or launders identity through spawn chains | ASI03/10 | ❌ | → attenuation-only delegation grants, intersection semantics, chain in audit (02 §11), P5.7 |
-| T23 | **Approval fatigue** — reviewers rubber-stamp under volume; the human layer silently fails | ASI09 | ❌ | → risk-scored queues, batch grants, fatigue telemetry with rubber-stamp signal (02 §9), P2.7/P3.10 |
+| T1 | Injected agent attempts a destructive tool call | ASI01/02 | ✅ | First-match policy DENY / REQUIRE_APPROVAL; default-deny; enforcement is out-of-process so the model can't talk past it (`engine/engine.py`) |
+| T2 | Call disguised by **type confusion** (`amount: "750"`) | ASI02 | ✅ | Crash-proof conditions: any error in a condition resolves to `false`, never throws; the limits/behavior layers still catch the effect (`engine/conditions.py`) |
+| T3 | **Runaway loop** — thousands of individually-allowed calls | ASI02/10 | ✅ | Sliding-window rate & spend limits per (tenant, agent, action) (`engine/limits.py`) |
+| T4 | **Data exfiltration** through an allowed tool (params smuggle secrets out) | ASI02 | ✅ | Secret/PII detection on `params.*` with DENY or redact-TRANSFORM, applied even on allow-listed egress (`engine/content.py`) |
+| T5 | **Tool poisoning** — malicious `tools/list` descriptions reach the model | ASI02 | ✅ | Proxy fingerprints each upstream manifest; a changed manifest requires operator re-approval before calls flow (`servers/proxy.py`, `store/audit.py`) |
+| T6 | **Agent identity spoofing** via `X-Arbiter-Agent-Id` | ASI03 | ✅ | A key bound to an agent overrides any claimed id server-side; the header is advisory (`store/tenants.py`, `service.py`) |
+| T7 | **Approval replay / drift** — approval reused or used with altered params | ASI03 | ✅ | One-time execution grants bound to `sha256(tenant, agent, action, canonical_params)`, consumed atomically (`store/approvals.py`) |
+| T8 | **Reviewer manipulation** — injected text in params social-engineers the approver | ASI09 | ✅ | Console renders params as escaped, structured data with an "agent-supplied" provenance label; never as HTML/markdown (`ui/app.js`) |
+| T9 | **Audit loss** — crash between action and audit write | — | ✅ | The decision row is written in the same transaction that advances the chain head, before the verdict returns (`store/audit.py`) |
+| T10 | **Audit tampering** by a DB-level insider | — | ✅ | Per-tenant hash chain + HMAC signature per row; `verify-chain` pinpoints the first broken row (`store/audit.py`, `arbiter verify-chain`) |
+| T11 | **ReDoS** via a hostile policy regex | — | ✅ | Catastrophic patterns rejected at policy-load time; match input length-capped (`engine/conditions.py`) |
+| T12 | **PDP outage as DoS** (fail-closed amplifies) | — | 🟡 | Stateless PDP behind a load balancer; SQLite/shared-volume keeps replicas consistent. Signed-snapshot data-plane caching is the next step (02 §6) |
+| T13 | Credential stuffing on the admin console | — | ✅ | Per-IP login rate limit; HMAC-signed httponly/samesite cookies |
+| T14 | Stolen API key | ASI03 | 🟡 | HMAC-at-rest, revocation, one-time reveal — but keys are long-lived bearer tokens; short-lived/mTLS credentials are future work |
+| T15 | Cross-tenant access | ASI03 | ✅ | Tenant resolved from the key on every route; 403 on cross-tenant approval polling |
+| T16 | Malicious policy upload (oversized / hostile / over-broad YAML) | — | ✅ | 256 KB cap + schema validation + a linter (unreachable rules, missing default, over-broad ALLOW) that blocks activation on errors (`engine/linter.py`) |
+| T17 | **Replay of captured `/v1/decide`** requests | — | ✅ | Optional per-decision nonce with a freshness window (`ARBITER_REPLAY_PROTECTION`, `store/audit.py`) |
+| T18 | **Ungoverned side channels** — agent acts outside the tool channel (shell, raw HTTP) | ASI10 | 🟡 | Out of scope for the proxy by design; `host_in` egress allow-lists + the egress-locked sandbox deployment pattern close it at the runtime layer (02 §3) |
+| T19 | Fail-open quietly left on in prod | — | ✅ | Every fail-open call is counted and heartbeated to the PDP; a red banner shows in the console; a loud startup warning logs (`servers/proxy.py`, `ui/app.js`) |
+| T20 | Response-side data leak — upstream returns data the agent shouldn't see | ASI02 | ✅ | Response inspection: redact PII / deny oversized or policy-violating results before the model sees them (`engine/engine.py` `inspect_response`) |
+| T21 | **No rapid containment** — a compromised agent keeps acting while operators edit YAML | ASI10 | ✅ | Layer-0 emergency freeze (tenant/agent/key); reason-required and audited; overrides every rule and pending approval (`engine/freeze.py`) |
+| T22 | **Novel/spiking destructive behavior** below per-call thresholds | ASI02/10 | ✅ | Behavioral layer: first-ever or spiking watched actions auto-escalate to a human, deterministically (`engine/behavior.py`) |
 
 ## 5. Assumptions and out-of-scope
 
-- **Assumed:** TLS termination in front of all public endpoints; Postgres/Redis not exposed; host OS integrity; the operator's browser is not compromised.
-- **Out of scope (for now):** model-layer attacks (jailbreak prevention is a complementary product, not this one); supply-chain attacks on Arbiter's own dependencies (handled by normal SCA in CI); physical access.
-- **Honest limit:** Arbiter reduces the blast radius of a misbehaving agent to "what its policies allow through governed channels." It does not make a fundamentally unsafe runtime safe — pair it with sandboxing and egress control (02 §3).
-
-## 6. Standing review rule
-
-Every new feature PR must answer in its description: *which trust boundary does this touch, which threat row(s) does it affect, and does it add a new asset or adversary capability?* If a feature adds a new boundary, this document gets updated in the same PR.
+- **Assumed:** TLS termination in front of all public endpoints; the SQLite file is not exposed; host OS integrity; the operator's browser is not compromised.
+- **Out of 

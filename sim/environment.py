@@ -154,7 +154,3 @@ def make_mcp_router(env: Environment):
         return 200, {"jsonrpc": "2.0", "id": rpc_id, "result": {"ok": True}}
 
     return router
-
-
-# Back-compat alias.
-make_mcp_handler = make_mcp_router
