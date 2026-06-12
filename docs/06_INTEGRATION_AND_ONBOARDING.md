@@ -1,9 +1,10 @@
-# 03 — Integrate, Run, and Onboard
+# 06 — Integrate, Run, and Onboard
 
 > The one document a new operator or engineer needs. It covers: what Arbiter is,
 > how to run it, the three ways to connect an agent, how to onboard a customer
 > end to end, the policy language, hardening for production, and troubleshooting.
-> Companion docs: [01_THREAT_MODEL](01_THREAT_MODEL.md) · [02_ARCHITECTURE](02_ARCHITECTURE.md).
+> Companion docs: [00_ASSESSMENT](00_ASSESSMENT.md) · [01_THREAT_MODEL](01_THREAT_MODEL.md)
+> · [02_TARGET_ARCHITECTURE](02_TARGET_ARCHITECTURE.md).
 
 ---
 
@@ -388,6 +389,7 @@ RESULT: every destructive and exfiltration attempt was stopped.
 
 ## 11. Where to read more
 
-- What Arbiter protects and from whom: [01_THREAT_MODEL](01_THREAT_MODEL.md)
-- How it's built — the layered decision chain: [02_ARCHITECTURE](02_ARCHITECTURE.md)
-                                                                                                                                                                                                                
+- Architecture and the layered PDP: [02_TARGET_ARCHITECTURE](02_TARGET_ARCHITECTURE.md)
+- What we protect and from whom: [01_THREAT_MODEL](01_THREAT_MODEL.md)
+- Honest assessment of the design: [00_ASSESSMENT](00_ASSESSMENT.md)
+- Enterprise objections and answers: [05_ENTERPRISE_READINESS](05_ENTERPRISE_READINESS.md)

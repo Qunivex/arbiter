@@ -27,6 +27,7 @@ sys.path.insert(0, ROOT)
 from arbiter.config import Config                       # noqa: E402
 from arbiter.httpkit import serve                       # noqa: E402
 from arbiter.servers.run import start                   # noqa: E402
+from arbiter.servers.proxy import build_router as proxy_router  # noqa: E402
 from sim.agent import AdversarialAgent                  # noqa: E402
 from sim.environment import Environment, make_mcp_router  # noqa: E402
 
