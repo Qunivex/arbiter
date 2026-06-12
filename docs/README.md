@@ -1,17 +1,18 @@
 # Arbiter Documentation
 
-Read in order if you're new. Each doc stands alone but they cross-reference.
+Arbiter is a **runtime governance** layer for AI agents: every tool call an agent
+makes passes through a layered, fail-closed decision chain before it can have an
+effect. These three docs cover the why, the what, and the how.
 
-| Doc | What it answers | Read it when |
-|---|---|---|
-| [00_ASSESSMENT](00_ASSESSMENT.md) | Is the idea sound? What's right and wrong in the code today? | First day; before arguing about priorities |
-| [01_THREAT_MODEL](01_THREAT_MODEL.md) | Who attacks us, where, and what stops them (or doesn't yet) | Before any security-relevant PR — every PR cites it |
-| [02_TARGET_ARCHITECTURE](02_TARGET_ARCHITECTURE.md) | What the world-class version looks like | Before designing any new feature |
-| [03_BUILD_PLAN](03_BUILD_PLAN.md) | The sequenced path there, task by task, with acceptance criteria | When picking up work |
-| [04_ONBOARDING](04_ONBOARDING.md) | How to set up, how the code flows, house rules, first tasks | Day one, hands on keyboard |
-| [05_ENTERPRISE_READINESS](05_ENTERPRISE_READINESS.md) | GitOps, policy-change governance, hybrid deployment, org scale, protocol abstraction | Before enterprise conversations; before designing new tables/APIs |
-| [STRATEGY](STRATEGY.md) | Market position and competitive landscape (pre-dates the docs above) | Context for roadmap debates |
+| Doc | What it answers |
+|---|---|
+| **[03_INTEGRATION_AND_ONBOARDING](03_INTEGRATION_AND_ONBOARDING.md)** | **Start here.** Run it, connect an agent (proxy / SDK / HTTP), the policy language, and the monitor → enforce customer-onboarding path. |
+| [01_THREAT_MODEL](01_THREAT_MODEL.md) | What Arbiter protects and from whom — the agent-runtime threats it governs, mapped to OWASP's Top 10 for Agentic Applications. |
+| [02_ARCHITECTURE](02_ARCHITECTURE.md) | How it's built — the layered decision chain (freeze → rules → limits → content → behavior), the codebase map, identity, audit, and the policy lifecycle. |
 
-External standards this project is measured against: OWASP Top 10 for Agentic
-Applications (2026), NSA/CISA MCP security guidance, MCP specification
-(authorization: OAuth 2.1 + PKCE), EU AI Act Article 12 (logging).
+The build history (assessment, build plan, and the earlier FastAPI MVP it
+replaced) lives in git history and on the `MVP2` branch.
+
+External standards Arbiter is measured against: OWASP Top 10 for Agentic
+Applications (2026), NSA/CISA MCP security guidance, the MCP specification, and
+EU AI Act Article 12 (logging).

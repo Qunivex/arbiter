@@ -81,4 +81,6 @@ behavior:
 # Response inspection: redact PII in results before the model sees them.
 response:
   detect:
-   
+    enabled: true
+    on: TRANSFORM
+    categories: [ssn, credit_card]

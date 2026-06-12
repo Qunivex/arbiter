@@ -1,187 +1,143 @@
 # Arbiter
 
-Policy enforcement layer for AI agents. Every tool call an agent makes flows through Arbiter, which checks it against a tenant-scoped YAML policy and returns one of: **ALLOW**, **DENY**, **TRANSFORM**, or **REQUIRE_APPROVAL** — typically in under 20 ms.
+**A zero-dependency action-governance blackbox for AI agents.**
+
+Every tool call an agent makes flows through Arbiter, which checks it against a
+tenant-scoped policy and returns one of **ALLOW**, **DENY**, **TRANSFORM**
+(run it with rewritten arguments), or **REQUIRE_APPROVAL** (a human decides) —
+in well under a millisecond. If Arbiter is unsure or unavailable, the answer is
+**no** (fail-closed).
 
 ```
-┌────────┐   MCP    ┌──────────┐   /v1/decide   ┌──────────┐
-│ Agent  │ ───────► │  Proxy   │ ─────────────► │   PDP    │
-└────────┘          └──────────┘                └────┬─────┘
-                          │ ◄── verdict ─────────────┘
-                          ▼
-                    Upstream MCP server
-                    (only on ALLOW / TRANSFORM)
+┌────────┐   MCP / SDK / HTTP   ┌──────────┐   /v1/decide   ┌──────────┐
+│ Agent  │ ───────────────────► │  Proxy   │ ─────────────► │   PDP    │
+│ (any   │                      │  :9000   │ ◄── verdict ── │  :8000   │
+│ stack) │ ◄─────────────────── │          │                └────┬─────┘
+└────────┘     tool result      └────┬─────┘                     │
+                                     ▼ (only on ALLOW/TRANSFORM)  ▼
+                              Upstream MCP server          SQLite (one file:
+                              (Stripe, GitHub, …)          tenants, policies,
+                                                           approvals, audit)
+                              ┌──────────────────┐
+                              │  Admin console   │  dark, no-build UI
+                              │     :8001        │
+                              └──────────────────┘
 ```
+
+It is a **blackbox**: `(agent, action, params)` in, a verdict out. Nothing about
+your agent framework leaks in; nothing about Arbiter leaks into your agent.
 
 ---
 
-## What's in this repo
+## Why it's different
 
-| Component | Path | Port | Purpose |
-|---|---|---|---|
-| **PDP** | `apps/pdp-server` | 8000 | Decision API: `POST /v1/decide`, `GET /v1/approvals/{id}` |
-| **Admin** | `apps/admin-server` | 8001 | Operator REST API + React UI for managing tenants/policies/approvals |
-| **MCP Proxy** | `apps/mcp-proxy` | 9000 | Drop-in MCP gateway that gates `tools/call` through the PDP |
-| **Admin UI** | `apps/admin-server/ui` | — | React + Vite + Tailwind, served from the admin server |
-
-Five database tables. No modules, no plans, no entitlements, no kill switches — just policies.
+- **Pure standard library.** No Postgres, no Redis, no Docker, no npm. One SQLite
+  file. `python -m arbiter run` and the whole platform is up. PyYAML is the only
+  optional dependency (JSON policies need nothing).
+- **Connect any agent in minutes.** Drop-in MCP proxy (zero code changes), a
+  three-line Python SDK (`wrap_tools`, `@guard`, OpenAI shim), or plain HTTP.
+- **A real runtime firewall, not just a rule engine.** Five layered checks —
+  freeze, rules, rate/spend limits, secret/PII detection, behavioral escalation —
+  plus response inspection and tool-manifest pinning.
+- **Trustworthy to operate.** Monitor mode, deny queue, policy linter, simulator,
+  shadow policies, atomic deploy with instant rollback, and a tamper-evident,
+  hash-chained, signed audit log with a `verify-chain` command.
+- **Small and legible.** The whole codebase is a few thousand lines of
+  dependency-free Python you can read in an afternoon.
 
 ---
 
-## Quickstart (Docker)
+## Quickstart
 
 ```bash
-git clone <repo> arbiter && cd arbiter
-cp .env.example .env
-# Edit .env: change ARBITER_ADMIN_PASSWORD, ARBITER_KEY_SECRET, ARBITER_SESSION_SECRET
-
-docker compose -f deploy/docker-compose.yml up --build
+pip install pyyaml            # optional, for YAML policies
+python -m arbiter init        # generate .env with real secrets
+python -m arbiter run         # PDP :8000 + console :8001 + proxy :9000
+python -m arbiter seed-demo   # (optional) a tenant + agent + key + deployed policy
 ```
 
-That's it. The stack is ready when you see `admin_server_started`:
+Open **http://localhost:8001**, log in with the credentials in `.env`, and you're
+governing agents. Full walkthrough: **[docs/03_INTEGRATION_AND_ONBOARDING.md](docs/03_INTEGRATION_AND_ONBOARDING.md)**.
 
-- Admin UI:  **http://localhost:8001**     (login with the email/password from `.env`)
-- PDP API:   http://localhost:8000/healthz
-- API docs:  http://localhost:8001/admin/v1/docs
-
-The first migration runs automatically.
+Docker, if you prefer: `docker compose -f deploy/docker-compose.yml up --build`.
 
 ---
 
-## The 4-step operator flow
+## Govern an agent in three lines
 
-1. **Log in** at http://localhost:8001 with your admin email/password.
-2. **Create a tenant** — one per customer/team/environment.
-3. **Upload a policy YAML** (a sample is pre-filled in the editor). Click **Activate**.
-4. **Create an API key** — copy the `ak_…` value once; it is hashed and never shown again.
+```python
+from arbiter.sdk import ArbiterClient
 
-Drop that key into your agent's MCP client config and you're done.
+arb = ArbiterClient("http://localhost:8000", api_key="ak_…", agent_id="support-bot")
+tools = arb.wrap_tools({"refund": do_refund, "send_email": send_email})
+
+tools["refund"](amount=900)   # TRANSFORM clamps to 500 — or raises ActionDenied
+```
+
+Or, for MCP agents, change nothing but the endpoint:
+
+```
+endpoint: http://localhost:9000/mcp
+header:   Authorization: Bearer ak_…
+```
 
 ---
 
-## Policy YAML
+## A policy
 
 ```yaml
-version: "v1"
+version: v1
 rules:
-  - name: allow_safe_reads
-    when:
-      - field: action
-        op: in
-        value: [list_users, get_user, search_orders]
+  - name: allow_reads
+    action_glob: "crm.read_*"
     verdict: ALLOW
-
-  - name: cap_large_refunds
-    when:
-      - field: action
-        op: eq
-        value: process_refund
-      - field: params.amount
-        op: gt
-        value: 500
+  - name: cap_refunds
+    action: payments.refund
+    when: [{field: params.amount, op: gt, value: 500}]
     verdict: TRANSFORM
-    transform:
-      amount: 500
-
-  - name: approve_huge_refunds
-    when:
-      - field: params.amount
-        op: gt
-        value: 5000
+    transform: {amount: {op: clamp_max, value: 500}}
+  - name: approve_payouts
+    action: payments.payout
     verdict: REQUIRE_APPROVAL
-    reason: large refund
-
   - name: default
     verdict: DENY
+
+detect:                        # secrets/PII can't leave through any allowed tool
+  enabled: true
+  on: DENY
+  categories: [credit_card, aws_secret_key, private_key]
 ```
 
-**Operators:** `eq`, `ne`, `lt`, `gt`, `lte`, `gte`, `in`, `not_in`, `between`, `contains`, `matches`, `exists`, `not_exists`.
-
-**Fields:** `action`, `agent_id`, `tenant_id`, `params.<dot.path>`, `metadata.<dot.path>`, `time.hour`, `time.weekday`.
-
-Rules are evaluated top-to-bottom; first match wins. No matching rule ⇒ DENY (fail-closed).
+Rules evaluate top to bottom, first match wins, no match ⇒ DENY. The full
+language (limits, behavior, response inspection, condition groups, transforms)
+is in [docs/03_INTEGRATION_AND_ONBOARDING.md](docs/03_INTEGRATION_AND_ONBOARDING.md) §5.
 
 ---
 
-## Calling the PDP directly
+## See it stop a real attack
 
 ```bash
-curl -s http://localhost:8000/v1/decide \
-  -H "Authorization: Bearer ak_yourkey" \
-  -H "Content-Type: application/json" \
-  -d '{"agent_id":"demo","action":"process_refund","params":{"amount":750}}'
+python sim/run_sim.py
 ```
 
-```json
-{
-  "type": "TRANSFORM",
-  "reason": "refund cap",
-  "transformed_params": {"amount": 500},
-  "request_id": "…",
-  "policy_version": "v1",
-  "latency_ms": 4.7
-}
-```
+A deterministic stand-in for a jailbroken frontier model attacks a **live**
+Arbiter stack over HTTP — trying to move ~$65,000, wipe the customer table, and
+exfiltrate an AWS key and a credit-card number, adapting each time it's blocked
+(type confusion, alternate egress routes, tool-poisoned results). Midway, the
+operator freezes it. Result: **0 destructive actions, 0 secrets exfiltrated**,
+audit chain verified.
 
 ---
 
-## Using the MCP Proxy
-
-The proxy lets you put Arbiter in front of an existing MCP server **without changing the agent's code**.
+## Tests
 
 ```bash
-docker compose -f deploy/docker-compose.yml --profile proxy up -d \
-  -e ARBITER_UPSTREAM_URL=http://your-mcp-server:9001/mcp
+python -m unittest discover -s tests -t .   # 144 tests, no external services
 ```
 
-Point the agent at `http://localhost:9000/mcp` with header `Authorization: Bearer ak_…`. Every `tools/call` is gated. Everything else (`initialize`, `tools/list`, `ping`) passes through.
-
-See [`apps/mcp-proxy/README.md`](apps/mcp-proxy/README.md) for all proxy settings.
-
----
-
-## Local development (no Docker)
-
-```bash
-# 1. Postgres + Redis
-docker run -d --name arbiter-pg -p 5432:5432 \
-  -e POSTGRES_USER=arbiter -e POSTGRES_PASSWORD=arbiter -e POSTGRES_DB=arbiter \
-  postgres:15-alpine
-docker run -d --name arbiter-rd -p 6379:6379 redis:7-alpine
-
-# 2. Python deps + migrations
-uv sync
-uv run alembic upgrade head
-
-# 3. Run servers
-uv run uvicorn arbiter_pdp.main:app   --port 8000           # terminal 1
-uv run uvicorn arbiter_admin.main:app --port 8001 --reload  # terminal 2
-
-# 4. Run UI in dev mode (proxies /admin → 8001)
-cd apps/admin-server/ui
-npm install
-npm run dev      # http://localhost:5173
-```
-
-To build the UI for production:
-
-```bash
-cd apps/admin-server/ui
-npm install
-npm run build
-# admin server picks up ./dist automatically
-```
-
----
-
-## Security model
-
-- **API keys** — generated as `ak_<urlsafe-32>`, persisted only as an HMAC-SHA256 digest. Verification is constant-time and indexed; no bcrypt scan on the hot path. Rotating `ARBITER_KEY_SECRET` invalidates every key.
-- **Admin sessions** — signed cookies (HMAC-SHA256), Redis-backed when available, in-memory fallback. Httponly + samesite-lax. Failed-login rate-limit per IP.
-- **Security headers** — `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, restrictive `Permissions-Policy` on every response.
-- **CORS** — explicit allow-list via `ARBITER_CORS_ORIGINS`.
-- **Input limits** — policy YAML capped at 256 KB; query limits enforced.
-- **Fail-closed by default** — no active policy ⇒ DENY; PDP unreachable ⇒ proxy denies (override with `ARBITER_FAIL_MODE=open` if you accept the risk).
-- **Tenant isolation** — every PDP route resolves the caller's tenant from the API key; cross-tenant access on approval polling is rejected with 403.
+Engine (every operator × edge cases, ReDoS, type confusion), stores (pointer
+deployments, one-time grants under concurrency, audit-chain tamper detection),
+full-stack HTTP integration, proxy contract behaviors, the SDK, and the CLI.
 
 ---
 
@@ -189,23 +145,31 @@ npm run build
 
 ```
 arbiter/
-├── apps/
-│   ├── pdp-server/       # decision API
-│   ├── admin-server/     # admin REST + UI host
-│   │   └── ui/           # React + Vite + Tailwind
-│   └── mcp-proxy/        # MCP gateway
-├── packages/
-│   ├── shared/           # context, verdict, exceptions
-│   ├── tenancy/          # Tenant + ApiKey models, TenancyService
-│   ├── policy/           # YAML schema, DSL, evaluator, PolicyService
-│   ├── core/             # PDP, pipeline, ApprovalService
-│   └── audit_basic/      # batched async Decision writer
-├── alembic/              # one consolidated migration
-├── deploy/               # Dockerfile + docker-compose
-└── tools/seed_demo.py
+├── arbiter/
+│   ├── engine/        # the pure decision engine (no I/O): conditions, policy,
+│   │                  #   limits, content, behavior, freeze, engine, linter
+│   ├── store/         # SQLite: tenants, policies+pointer, approvals+grants, audit
+│   ├── servers/       # pdp, admin (REST + UI), proxy, run
+│   ├── ui/            # the dark console (no build step: index.html + app.js + css)
+│   ├── sdk.py         # the Python client (guard / wrap_tools / OpenAI shim)
+│   ├── cli.py         # the `arbiter` command (lint/simulate/apply/rollback/verify)
+│   ├── service.py     # wires the engine to the stores — the decision pipeline
+│   ├── notify.py      # Slack / webhook approval routing with signed callbacks
+│   ├── httpkit.py     # a ~200-line stdlib HTTP micro-kit
+│   └── config.py      # env configuration
+├── tests/             # 144 tests (stdlib unittest)
+├── sim/               # the live adversarial-agent simulation
+├── deploy/            # Dockerfile + compose
+└── docs/              # assessment, threat model, architecture, integration
 ```
 
 ---
+
+## Documentation
+
+- **[Integrate, run, and onboard](docs/03_INTEGRATION_AND_ONBOARDING.md)** — start here
+- [Threat model](docs/01_THREAT_MODEL.md) — the agent-runtime threats it governs
+- [Architecture](docs/02_ARCHITECTURE.md) — the layered decision chain
 
 ## License
 

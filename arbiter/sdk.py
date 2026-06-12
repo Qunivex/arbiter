@@ -102,9 +102,14 @@ class ArbiterClient:
             headers["X-Arbiter-Explain"] = "1"
         if self.use_nonce:
             headers["X-Arbiter-Nonce"] = uuid.uuid4().hex
-        return self._request("POST", "/v1/decide", {
+        verdict = self._request("POST", "/v1/decide", {
             "agent_id": self.agent_id, "action": action,
             "params": params or {}, "metadata": metadata or {}}, headers)
+        # Remember the call so wait_for_approval can replay it (and consume the
+        # one-time grant) once a human approves.
+        verdict["_action"] = action
+        verdict["_params"] = params or {}
+        return verdict
 
     def get_approval(self, approval_id: str) -> dict[str, Any]:
         return self._request("GET", f"/v1/approvals/{approval_id}")
@@ -120,9 +125,7 @@ class ArbiterClient:
         while time.time() < deadline:
             status = self.get_approval(approval_id).get("status")
             if status == "approved":
-                return self.decide(verdict.get("_action", ""),
-                                   verdict.get("_params", {})) \
-                    if "_action" in verdict else verdict
+                return self.decide(verdict.get("_action", ""), verdict.get("_params", {}))
             if status in ("denied", "expired"):
                 return {**verdict, "type": "DENY",
                         "reason": f"approval {status}"}
