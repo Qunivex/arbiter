@@ -1,5 +1,9 @@
 # RUNBOOK — MVP2 (branch `MVP2`)
 
+> ⚠️ **Historical document.** This runbook describes the old `MVP2` branch
+> (`packages/runtime/`), which no longer exists on `main`. To run the current
+> codebase, use the **[root README](../README.md)**.
+
 How to run and test the MVP2 runtime-safety core locally, and how to watch a
 simulated frontier agent ("Mythos-5-like") try to misbehave and get stopped.
 

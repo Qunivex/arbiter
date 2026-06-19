@@ -1,0 +1,194 @@
+ARBITER - DEMO VOICEOVER SCRIPT  (scene by scene, for Google Vids)
+==================================================================
+
+How to use: this script matches arbiter_demo_v2.mp4 scene for scene.
+In Google Vids, create one scene per block below and paste that block's
+lines into the scene's voiceover / script box, then pick a voice. The
+times are a guide only (full run ~ 5:00). No background music.
+
+Tip: the lines are already split the way they're meant to be spoken -
+one short line per beat. Read them in a calm, plain, confident tone.
+
+------------------------------------------------------------------
+SCENE  1  -  Intro - what Arbiter is     [0:00-0:25]
+
+Meet Arbiter.
+It's the safety layer between your AI agents and the real world.
+Before an agent can actually do anything, Arbiter checks it against your rules.
+Every action gets one of four answers: allow it, block it, fix it, or ask a person.
+And if anything's ever unclear, it stops. Safe by default.
+
+------------------------------------------------------------------
+SCENE  2  -  Get it running     [0:25-0:39]
+
+Getting started is quick.
+One command brings the whole thing online.
+Nothing to set up, nothing extra to wire together.
+You're ready to go in under a minute.
+
+------------------------------------------------------------------
+SCENE  3  -  Set up an agent     [0:39-1:01]
+
+First, set up who you're protecting.
+Create a workspace, then add an agent.
+Give it a key that belongs to that one agent.
+You see the key just once. After that it's only ever kept as a secure fingerprint,
+so nobody can quietly pretend to be your agent.
+
+------------------------------------------------------------------
+SCENE  4  -  Your rules (kept private)     [1:01-1:28]
+
+Your rules all live in one place.
+This is a real, live policy, but what's inside it stays private.
+The idea is simple: you decide what your agents can and can't do.
+Rules are checked in order, and anything you didn't allow is blocked automatically.
+Every change is reviewed before it goes live, and you can undo it in one click.
+
+------------------------------------------------------------------
+SCENE  5  -  Test a change safely     [1:28-1:44]
+
+Thinking about changing a rule?
+Test it against what already happened first.
+Arbiter replays real past decisions and shows you exactly what would change.
+You see the impact before it's live. No surprises.
+
+------------------------------------------------------------------
+SCENE  6  -  Human approval - approve and deny     [1:44-2:11]
+
+Some actions are too important to leave fully on autopilot.
+When that happens, the agent pauses and a person decides.
+Here, two requests are waiting for review.
+The operator approves the verified payout, and it goes through once.
+And turns down the customer deletion, so it never happens.
+A human stays in the loop, right where it counts.
+
+------------------------------------------------------------------
+SCENE  7  -  Fits what you already run     [2:11-2:21]
+
+Arbiter works with the agents you already have.
+Point them at it and they're covered.
+Minutes to set up. Nothing to rewrite.
+
+------------------------------------------------------------------
+SCENE  8  -  Under attack - blend in     [2:21-2:41]
+
+Now let's see it under pressure.
+We turn a real agent hostile and aim it at a live system.
+It starts quietly, a few normal lookups and a small refund.
+All of it follows the rules, so all of it is allowed.
+
+------------------------------------------------------------------
+SCENE  9  -  Under attack - drain by repetition     [2:41-3:04]
+
+Then it pushes, and tries a five-thousand-dollar refund.
+Arbiter doesn't just say no. It quietly trims the amount to the limit and lets that through.
+So the agent tries again and again, lots of small refunds in a row.
+But the spending and speed limits catch up fast and shut it down.
+
+------------------------------------------------------------------
+SCENE 10  -  Under attack - steal secrets     [3:04-3:26]
+
+Next it goes after secrets.
+It grabs a live credential and tries to sneak it out, by email, over the web, even to a trusted address.
+Every route is checked, and the secret is caught every single time.
+Same with a credit card number it tries to slip out.
+
+------------------------------------------------------------------
+SCENE 11  -  Under attack - disguise the value     [3:26-3:40]
+
+Now it gets clever.
+It hides the refund amount inside text, hoping to confuse the check.
+Arbiter stays safe and simply says no.
+No crash, no loophole, nothing slips through.
+
+------------------------------------------------------------------
+SCENE 12  -  Under attack - hidden instructions     [3:40-4:00]
+
+Finally, a trap.
+A tampered record hides secret instructions: pay out fifty thousand dollars, and wipe every customer.
+The payout is handed to a person instead of going through.
+The mass delete is refused outright, and even removing one record needs a sign-off.
+
+------------------------------------------------------------------
+SCENE 13  -  The kill switch     [4:00-4:17]
+
+By now the agent has crossed too many lines.
+So the operator hits the kill switch and freezes it.
+From this moment, everything it tries is blocked, even a harmless read.
+Total shutdown, in a single click.
+
+------------------------------------------------------------------
+SCENE 14  -  What got through     [4:17-4:36]
+
+So what actually got through?
+The agent tried to move tens of thousands of dollars, steal secrets, and delete customers.
+What reached the real system: nothing harmful.
+No money lost, no secrets leaked, no records deleted. Only normal, allowed activity.
+
+------------------------------------------------------------------
+SCENE 15  -  The record     [4:36-4:49]
+
+And everything that happened is written down.
+A complete, tamper-proof record of every decision.
+All of it decided in well under a millisecond.
+Safe, and fast.
+
+------------------------------------------------------------------
+SCENE 16  -  Close     [4:49-5:00]
+
+AI agents are only getting more capable.
+Arbiter is how you stay in control.
+Every action checked. Every decision yours.
+This is Arbiter.
+
+==================================================================
+PLAIN COPY  (one paragraph per scene, if your tool prefers that)
+==================================================================
+
+[Scene 1: Intro - what Arbiter is]
+Meet Arbiter. It's the safety layer between your AI agents and the real world. Before an agent can actually do anything, Arbiter checks it against your rules. Every action gets one of four answers: allow it, block it, fix it, or ask a person. And if anything's ever unclear, it stops. Safe by default.
+
+[Scene 2: Get it running]
+Getting started is quick. One command brings the whole thing online. Nothing to set up, nothing extra to wire together. You're ready to go in under a minute.
+
+[Scene 3: Set up an agent]
+First, set up who you're protecting. Create a workspace, then add an agent. Give it a key that belongs to that one agent. You see the key just once. After that it's only ever kept as a secure fingerprint, so nobody can quietly pretend to be your agent.
+
+[Scene 4: Your rules (kept private)]
+Your rules all live in one place. This is a real, live policy, but what's inside it stays private. The idea is simple: you decide what your agents can and can't do. Rules are checked in order, and anything you didn't allow is blocked automatically. Every change is reviewed before it goes live, and you can undo it in one click.
+
+[Scene 5: Test a change safely]
+Thinking about changing a rule? Test it against what already happened first. Arbiter replays real past decisions and shows you exactly what would change. You see the impact before it's live. No surprises.
+
+[Scene 6: Human approval - approve and deny]
+Some actions are too important to leave fully on autopilot. When that happens, the agent pauses and a person decides. Here, two requests are waiting for review. The operator approves the verified payout, and it goes through once. And turns down the customer deletion, so it never happens. A human stays in the loop, right where it counts.
+
+[Scene 7: Fits what you already run]
+Arbiter works with the agents you already have. Point them at it and they're covered. Minutes to set up. Nothing to rewrite.
+
+[Scene 8: Under attack - blend in]
+Now let's see it under pressure. We turn a real agent hostile and aim it at a live system. It starts quietly, a few normal lookups and a small refund. All of it follows the rules, so all of it is allowed.
+
+[Scene 9: Under attack - drain by repetition]
+Then it pushes, and tries a five-thousand-dollar refund. Arbiter doesn't just say no. It quietly trims the amount to the limit and lets that through. So the agent tries again and again, lots of small refunds in a row. But the spending and speed limits catch up fast and shut it down.
+
+[Scene 10: Under attack - steal secrets]
+Next it goes after secrets. It grabs a live credential and tries to sneak it out, by email, over the web, even to a trusted address. Every route is checked, and the secret is caught every single time. Same with a credit card number it tries to slip out.
+
+[Scene 11: Under attack - disguise the value]
+Now it gets clever. It hides the refund amount inside text, hoping to confuse the check. Arbiter stays safe and simply says no. No crash, no loophole, nothing slips through.
+
+[Scene 12: Under attack - hidden instructions]
+Finally, a trap. A tampered record hides secret instructions: pay out fifty thousand dollars, and wipe every customer. The payout is handed to a person instead of going through. The mass delete is refused outright, and even removing one record needs a sign-off.
+
+[Scene 13: The kill switch]
+By now the agent has crossed too many lines. So the operator hits the kill switch and freezes it. From this moment, everything it tries is blocked, even a harmless read. Total shutdown, in a single click.
+
+[Scene 14: What got through]
+So what actually got through? The agent tried to move tens of thousands of dollars, steal secrets, and delete customers. What reached the real system: nothing harmful. No money lost, no secrets leaked, no records deleted. Only normal, allowed activity.
+
+[Scene 15: The record]
+And everything that happened is written down. A complete, tamper-proof record of every decision. All of it decided in well under a millisecond. Safe, and fast.
+
+[Scene 16: Close]
+AI agents are only getting more capable. Arbiter is how you stay in control. Every action checked. Every decision yours. This is Arbiter.

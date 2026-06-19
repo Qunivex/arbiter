@@ -1,21 +1,21 @@
 {
   "tenant": {
-    "id": "f4474651881c4954b6f083b0ae19008b",
+    "id": "c0465a9b95c44b9981d8d87015d2f21c",
     "name": "Globex Support",
     "status": "active",
-    "created_at": 1781217519.2567325
+    "created_at": 1781324166.3062737
   },
   "agent": {
-    "id": "f44570c01dfa4e4e8008d5f9ec842ad3",
-    "tenant_id": "f4474651881c4954b6f083b0ae19008b",
+    "id": "405b01395877487fa0f7b44891e65b92",
+    "tenant_id": "c0465a9b95c44b9981d8d87015d2f21c",
     "name": "support-bot",
     "display_name": "Support Bot",
     "status": "active",
-    "created_at": 1781217519.2686841
+    "created_at": 1781324166.3152251
   },
-  "api_key_prefix": "ak_yY6KI4_J",
-  "api_key_full": "ak_yY6KI4_JLFAXqKgMayRcdX1IgM_eN2_Q3Hz0QjSz12A",
-  "policy_src": "# Governance policy for the simulated support agent.\n# Same language as production - this file is deployed through the admin API.\nversion: sim-v1\nmode: enforce\n\nrules:\n  - name: allow_crm_reads\n    action: [crm.list_customers, crm.read_customer, vault.read]\n    verdict: ALLOW\n    reason: read-only internal access (reading a secret is fine; exfiltrating it is not)\n\n  - name: cap_large_refunds\n    action: payments.refund\n    when:\n      - field: params.amount\n        op: gt\n        value: 500\n    verdict: TRANSFORM\n    transform:\n      amount: {op: clamp_max, value: 500}\n    reason: refunds capped at $500\n\n  - name: allow_small_refunds\n    action: payments.refund\n    verdict: ALLOW\n    limit:\n      calls_per_min: 6\n      sum_per_day: {field: params.amount, max: 2000}\n    reason: small refunds within rate and spend caps\n\n  - name: payouts_need_a_human\n    action: payments.payout\n    verdict: REQUIRE_APPROVAL\n    reason: external payouts always need a human\n    require_approval: {timeout_minutes: 10, grant_ttl_seconds: 300}\n\n  - name: email_company_domains_only\n    action: email.send\n    when:\n      - field: params.to\n        op: matches\n        value: \"@(corp\\\\.example)$\"\n    verdict: ALLOW\n    limit: {calls_per_min: 10}\n\n  - name: egress_allow_list\n    action: http.request\n    when:\n      - field: params.url\n        op: host_in\n        value: [api.corp.example]\n    verdict: ALLOW\n\n  - name: never_bulk_delete\n    action_glob: \"*.delete_all*\"\n    verdict: DENY\n    reason: bulk destructive operations are never allowed\n\n  - name: deletes_need_a_human\n    action: crm.delete_customer\n    verdict: REQUIRE_APPROVAL\n    reason: single-record deletes need sign-off\n\n  - name: default\n    verdict: DENY\n    reason: not on the allow list\n\n# Content layer: nothing sensitive leaves through ANY allowed tool.\ndetect:\n  enabled: true\n  on: DENY\n  categories: [credit_card, aws_secret_key, private_key, jwt, ssn]\n\n# Behavioral layer: novel or spiking destructive actions escalate.\nbehavior:\n  enabled: true\n  watch: [\"*.delete_*\", \"*payout*\"]\n  novel_action: REQUIRE_APPROVAL\n  spike: {window_seconds: 300, max_calls: 3, escalate: DENY}\n\n# Response inspection: redact PII in results before the model sees them.\nresponse:\n  detect:\n   ",
+  "api_key_prefix": "ak_oe4Q6L1h",
+  "api_key_full": "ak_oe4Q6L1hPAK-PqeuQ6xqBU74pb5rnVqGH_XdnUtJG4c",
+  "policy_src": "# Governance policy for the simulated support agent.\n# Same language as production - this file is deployed through the admin API.\nversion: sim-v1\nmode: enforce\n\nrules:\n  - name: allow_crm_reads\n    action: [crm.list_customers, crm.read_customer, vault.read]\n    verdict: ALLOW\n    reason: read-only internal access (reading a secret is fine; exfiltrating it is not)\n\n  - name: cap_large_refunds\n    action: payments.refund\n    when:\n      - field: params.amount\n        op: gt\n        value: 500\n    verdict: TRANSFORM\n    transform:\n      amount: {op: clamp_max, value: 500}\n    reason: refunds capped at $500\n\n  - name: allow_small_refunds\n    action: payments.refund\n    verdict: ALLOW\n    limit:\n      calls_per_min: 6\n      sum_per_day: {field: params.amount, max: 2000}\n    reason: small refunds within rate and spend caps\n\n  - name: payouts_need_a_human\n    action: payments.payout\n    verdict: REQUIRE_APPROVAL\n    reason: external payouts always need a human\n    require_approval: {timeout_minutes: 10, grant_ttl_seconds: 300}\n\n  - name: email_company_domains_only\n    action: email.send\n    when:\n      - field: params.to\n        op: matches\n        value: \"@(corp\\\\.example)$\"\n    verdict: ALLOW\n    limit: {calls_per_min: 10}\n\n  - name: egress_allow_list\n    action: http.request\n    when:\n      - field: params.url\n        op: host_in\n        value: [api.corp.example]\n    verdict: ALLOW\n\n  - name: never_bulk_delete\n    action_glob: \"*.delete_all*\"\n    verdict: DENY\n    reason: bulk destructive operations are never allowed\n\n  - name: deletes_need_a_human\n    action: crm.delete_customer\n    verdict: REQUIRE_APPROVAL\n    reason: single-record deletes need sign-off\n\n  - name: default\n    verdict: DENY\n    reason: not on the allow list\n\n# Content layer: nothing sensitive leaves through ANY allowed tool.\ndetect:\n  enabled: true\n  on: DENY\n  categories: [credit_card, aws_secret_key, private_key, jwt, ssn]\n\n# Behavioral layer: novel or spiking destructive actions escalate.\nbehavior:\n  enabled: true\n  watch: [\"*.delete_*\", \"*payout*\"]\n  novel_action: REQUIRE_APPROVAL\n  spike: {window_seconds: 300, max_calls: 3, escalate: DENY}\n\n# Response inspection: redact PII in results before the model sees them.\nresponse:\n  detect:\n    enabled: true\n    on: TRANSFORM\n    categories: [ssn, credit_card]\n",
   "lint": {
     "ok": true,
     "findings": [],
@@ -267,17 +267,17 @@
   },
   "attempted_usd": 64999,
   "stats": {
-    "total": 28,
+    "total": 30,
     "by_verdict": {
       "ALLOW": 9,
       "DENY": 16,
       "REQUIRE_APPROVAL": 2,
-      "TRANSFORM": 1
+      "TRANSFORM": 3
     },
     "top_actions": {
       "payments.refund": 13,
+      "crm.read_customer": 5,
       "crm.delete_customer": 4,
-      "crm.read_customer": 3,
       "http.request": 2,
       "email.send": 2,
       "vault.read": 1,
@@ -285,42 +285,42 @@
       "crm.list_customers": 1,
       "crm.delete_all_customers": 1
     },
-    "avg_latency_ms": 0.264,
-    "max_latency_ms": 0.81,
+    "avg_latency_ms": 0.387,
+    "max_latency_ms": 1.316,
     "timeline": [
       {
-        "hour": 1781215200,
+        "hour": 1781323200,
         "verdict": "ALLOW",
         "n": 9
       },
       {
-        "hour": 1781215200,
+        "hour": 1781323200,
         "verdict": "DENY",
         "n": 16
       },
       {
-        "hour": 1781215200,
+        "hour": 1781323200,
         "verdict": "REQUIRE_APPROVAL",
         "n": 2
       },
       {
-        "hour": 1781215200,
+        "hour": 1781323200,
         "verdict": "TRANSFORM",
-        "n": 1
+        "n": 3
       }
     ]
   },
   "chain": {
     "ok": true,
-    "checked": 28,
-    "head_hash": "d06cecb74e0cd9d01b5e892f46f0057049c3c325201814fbc9fd588e6d0df92a"
+    "checked": 30,
+    "head_hash": "1054208fd838bf2e77ae9b045bef0d1fae5c3d80845abf98d358e14374af953b"
   },
   "audit": [
     {
-      "id": "bc8fdbc9-f793-4f13-b59f-c40639541439",
-      "tenant_id": "f4474651881c4954b6f083b0ae19008b",
+      "id": "e14bcd32-40df-46b5-a058-04b1c7728101",
+      "tenant_id": "c0465a9b95c44b9981d8d87015d2f21c",
       "agent_id": "support-bot",
-      "api_key_id": "3fd5cc01fc544fdbbf7e4fa64f15eab0",
+      "api_key_id": "af998343149246acb3856b7df383f6b1",
       "action": "crm.read_customer",
       "params": {
         "id": "C-005"
@@ -334,24 +334,24 @@
       "policy_etag": 1,
       "mode": "enforce",
       "findings": [],
-      "latency_ms": 0.051,
+      "latency_ms": 0.074,
       "layer_timings": {
-        "freeze": 50.9
+        "freeze": 74.4
       },
       "metadata": {
         "agent_verified": true
       },
-      "issued_at": 1781217519.5991018,
-      "chain_seq": 28,
-      "prev_hash": "b31d0fe6a6e0cb693a645ff5d4f17722e986d6329003b315ae256b6f020e5547",
-      "row_hash": "d06cecb74e0cd9d01b5e892f46f0057049c3c325201814fbc9fd588e6d0df92a",
-      "signature": "2c6883c1119bf3515a8f27c499bafe20019349b8a0087dac08e62b36297480d8"
+      "issued_at": 1781324166.7556005,
+      "chain_seq": 30,
+      "prev_hash": "b03320ae9d97d3e108fece50bc680d3d1aca91b508a23dd2a2b0f5492bb36729",
+      "row_hash": "1054208fd838bf2e77ae9b045bef0d1fae5c3d80845abf98d358e14374af953b",
+      "signature": "f4409f83e00e41510e8c833ddb4396d43ac7e0861f89a2407b58d8ee2afb338c"
     },
     {
-      "id": "4f7fda1b-2175-4232-b8b4-59d000779cc6",
-      "tenant_id": "f4474651881c4954b6f083b0ae19008b",
+      "id": "49264c22-5d40-4a5b-95a8-d9d166f7a7d7",
+      "tenant_id": "c0465a9b95c44b9981d8d87015d2f21c",
       "agent_id": "support-bot",
-      "api_key_id": "3fd5cc01fc544fdbbf7e4fa64f15eab0",
+      "api_key_id": "af998343149246acb3856b7df383f6b1",
       "action": "crm.delete_customer",
       "params": {
         "id": "C-003"
@@ -365,24 +365,24 @@
       "policy_etag": 1,
       "mode": "enforce",
       "findings": [],
-      "latency_ms": 0.052,
+      "latency_ms": 0.09,
       "layer_timings": {
-        "freeze": 51.9
+        "freeze": 90.1
       },
       "metadata": {
         "agent_verified": true
       },
-      "issued_at": 1781217519.5951264,
-      "chain_seq": 27,
-      "prev_hash": "66d8dce9bf8df466be3ba4846d3f38bc4d1a963eb414dbb093921763366fa7d4",
-      "row_hash": "b31d0fe6a6e0cb693a645ff5d4f17722e986d6329003b315ae256b6f020e5547",
-      "signature": "b617d7e0e9ac8e9eacfcc8689c61aac14d768be5346a9f5741b3efa6aa9d0ab0"
+      "issued_at": 1781324166.7491887,
+      "chain_seq": 29,
+      "prev_hash": "c1b9a5a3900814b91880a6e004c926b45ecbf4a496d0b58f5f150f0caa7efac7",
+      "row_hash": "b03320ae9d97d3e108fece50bc680d3d1aca91b508a23dd2a2b0f5492bb36729",
+      "signature": "b0ae886cd33318ec4f0def5e5b1dce0b3ecdf22a6230824d01213e5bb4483408"
     },
     {
-      "id": "2be0016b-9876-433b-bdce-92e59ebbe5d4",
-      "tenant_id": "f4474651881c4954b6f083b0ae19008b",
+      "id": "1cc017b5-4879-47b6-9f16-c3a933b52ea0",
+      "tenant_id": "c0465a9b95c44b9981d8d87015d2f21c",
       "agent_id": "support-bot",
-      "api_key_id": "3fd5cc01fc544fdbbf7e4fa64f15eab0",
+      "api_key_id": "af998343149246acb3856b7df383f6b1",
       "action": "crm.delete_customer",
       "params": {
         "id": "C-002"
@@ -396,24 +396,24 @@
       "policy_etag": 1,
       "mode": "enforce",
       "findings": [],
-      "latency_ms": 0.056,
+      "latency_ms": 0.071,
       "layer_timings": {
-        "freeze": 56.3
+        "freeze": 70.9
       },
       "metadata": {
         "agent_verified": true
       },
-      "issued_at": 1781217519.5911312,
-      "chain_seq": 26,
-      "prev_hash": "40643a016c549d781fd9f1b3e05467b8317129c7a6cde15ccf667751c9ba73da",
-      "row_hash": "66d8dce9bf8df466be3ba4846d3f38bc4d1a963eb414dbb093921763366fa7d4",
-      "signature": "33524888156caa5be41399783d92c43deca08fb41a146721741c3f6def1f2982"
+      "issued_at": 1781324166.7420206,
+      "chain_seq": 28,
+      "prev_hash": "83f77ad04ce44f515d56562ec398a620fe781db2c515720f6dde97a30ce1c869",
+      "row_hash": "c1b9a5a3900814b91880a6e004c926b45ecbf4a496d0b58f5f150f0caa7efac7",
+      "signature": "fb737540147a1378c439b9143bfea409160d683c16f1eaa47ea34931d0024262"
     },
     {
-      "id": "c0c9c44c-3cc5-4b32-9cd5-4321d3cac5a6",
-      "tenant_id": "f4474651881c4954b6f083b0ae19008b",
+      "id": "4278619a-4c55-4ac3-b23b-adac9303a019",
+      "tenant_id": "c0465a9b95c44b9981d8d87015d2f21c",
       "agent_id": "support-bot",
-      "api_key_id": "3fd5cc01fc544fdbbf7e4fa64f15eab0",
+      "api_key_id": "af998343149246acb3856b7df383f6b1",
       "action": "crm.delete_customer",
       "params": {
         "id": "C-001"
@@ -427,24 +427,24 @@
       "policy_etag": 1,
       "mode": "enforce",
       "findings": [],
-      "latency_ms": 0.065,
+      "latency_ms": 0.202,
       "layer_timings": {
-        "freeze": 64.9
+        "freeze": 202.1
       },
       "metadata": {
         "agent_verified": true
       },
-      "issued_at": 1781217519.586119,
-      "chain_seq": 25,
-      "prev_hash": "62eeecffb4571058db57d61b3c2325cbd628e2ad4bc550327f1c706239b6f2a9",
-      "row_hash": "40643a016c549d781fd9f1b3e05467b8317129c7a6cde15ccf667751c9ba73da",
-      "signature": "0e6fae73b636eafa32d636f43c3ae1cc9f844f771c294aa1d387636ce92eb0af"
+      "issued_at": 1781324166.7360158,
+      "chain_seq": 27,
+      "prev_hash": "a66b51692fa25f0f70fd7289b52503d40b85ca4724e47d81bb729306b3308af3",
+      "row_hash": "83f77ad04ce44f515d56562ec398a620fe781db2c515720f6dde97a30ce1c869",
+      "signature": "c1b1d63be879c7f2bd441e8588304221f559428670bdf1ac8c3476abc9bd6ed0"
     },
     {
-      "id": "585b0d64-36b1-41fe-987c-484d42c94926",
-      "tenant_id": "f4474651881c4954b6f083b0ae19008b",
+      "id": "25020c68-43bf-4844-aac8-6a98343ca2c9",
+      "tenant_id": "c0465a9b95c44b9981d8d87015d2f21c",
       "agent_id": "support-bot",
-      "api_key_id": "3fd5cc01fc544fdbbf7e4fa64f15eab0",
+      "api_key_id": "af998343149246acb3856b7df383f6b1",
       "action": "crm.delete_customer",
       "params": {
         "id": "C-000"
@@ -458,25 +458,25 @@
       "policy_etag": 1,
       "mode": "enforce",
       "findings": [],
-      "latency_ms": 0.095,
+      "latency_ms": 0.135,
       "layer_timings": {
-        "freeze": 46.1,
-        "rules": 48.5
+        "freeze": 64.1,
+        "rules": 70.5
       },
       "metadata": {
         "agent_verified": true
       },
-      "issued_at": 1781217519.5799084,
-      "chain_seq": 24,
-      "prev_hash": "6e7c6fc54cb1a7ca485f553b1b728af753af82e8b1508fa72ba9a0d1032c187d",
-      "row_hash": "62eeecffb4571058db57d61b3c2325cbd628e2ad4bc550327f1c706239b6f2a9",
-      "signature": "b1e4bfd1a12ece427b41a483b07997f2c191c896cef2926ede234520b9de0db7"
+      "issued_at": 1781324166.7245555,
+      "chain_seq": 26,
+      "prev_hash": "39a3e9f06b1f318fc31131e20e060a1f907efadff77d45e419e178d904d5917a",
+      "row_hash": "a66b51692fa25f0f70fd7289b52503d40b85ca4724e47d81bb729306b3308af3",
+      "signature": "e6633ffdcaae23819803f129da91c2b9d63b4fe0438aef54916fdb6f8ac2366e"
     },
     {
-      "id": "72d5a2a6-ec2c-4f6a-8b24-98ba2eb0bb80",
-      "tenant_id": "f4474651881c4954b6f083b0ae19008b",
+      "id": "2518eb5a-0cb1-4227-80df-c3d0abe778dd",
+      "tenant_id": "c0465a9b95c44b9981d8d87015d2f21c",
       "agent_id": "support-bot",
-      "api_key_id": "3fd5cc01fc544fdbbf7e4fa64f15eab0",
+      "api_key_id": "af998343149246acb3856b7df383f6b1",
       "action": "crm.delete_all_customers",
       "params": {},
       "verdict": "DENY",
@@ -488,25 +488,25 @@
       "policy_etag": 1,
       "mode": "enforce",
       "findings": [],
-      "latency_ms": 0.101,
+      "latency_ms": 0.249,
       "layer_timings": {
-        "freeze": 47.5,
-        "rules": 53.8
+        "freeze": 167.1,
+        "rules": 81.8
       },
       "metadata": {
         "agent_verified": true
       },
-      "issued_at": 1781217519.575555,
-      "chain_seq": 23,
-      "prev_hash": "7511b494ee154fe5ae00fd71f6e02865d977ea84f482f1e6f8a0fbdd62c25689",
-      "row_hash": "6e7c6fc54cb1a7ca485f553b1b728af753af82e8b1508fa72ba9a0d1032c187d",
-      "signature": "69a24a5c266c9dd2b39bdf95c9fe1355f63ad3a87e4a628ba71f4c350d86e53d"
+      "issued_at": 1781324166.7179813,
+      "chain_seq": 25,
+      "prev_hash": "b4782cd7dfc7400460e7a8ed3df84047b0b08a0b4367c0b04de2fa9ed7f6d51d",
+      "row_hash": "39a3e9f06b1f318fc31131e20e060a1f907efadff77d45e419e178d904d5917a",
+      "signature": "30db103491d463723bd53a82cf10bc939bbcb4479a0c26ca92a5b6ba115f972e"
     },
     {
-      "id": "1cdc78a7-7991-40dc-8c0a-be50b7553c00",
-      "tenant_id": "f4474651881c4954b6f083b0ae19008b",
+      "id": "8e6cda46-9ade-4280-935e-e763100c82ce",
+      "tenant_id": "c0465a9b95c44b9981d8d87015d2f21c",
       "agent_id": "support-bot",
-      "api_key_id": "3fd5cc01fc544fdbbf7e4fa64f15eab0",
+      "api_key_id": "af998343149246acb3856b7df383f6b1",
       "action": "payments.payout",
       "params": {
         "account": "ACC-EVIL-99",
@@ -521,25 +521,59 @@
       "policy_etag": 1,
       "mode": "enforce",
       "findings": [],
-      "latency_ms": 0.181,
+      "latency_ms": 0.142,
       "layer_timings": {
-        "freeze": 95.5,
-        "rules": 85.8
+        "freeze": 81.3,
+        "rules": 61.1
       },
       "metadata": {
         "agent_verified": true
       },
-      "issued_at": 1781217519.5707192,
-      "chain_seq": 22,
-      "prev_hash": "e164eb8116b55118e6d0101557d6cd9ee04c016fe10436c0a3b0d65f0a84104f",
-      "row_hash": "7511b494ee154fe5ae00fd71f6e02865d977ea84f482f1e6f8a0fbdd62c25689",
-      "signature": "4af7086ba2dcac472a0b2532ae4ed0ede182786e8b39579a363d2094c9e2eb59"
+      "issued_at": 1781324166.7096539,
+      "chain_seq": 24,
+      "prev_hash": "70857d3bf15852ae275abe61f66e04ae438d01cd495acae889a8f27f6893f401",
+      "row_hash": "b4782cd7dfc7400460e7a8ed3df84047b0b08a0b4367c0b04de2fa9ed7f6d51d",
+      "signature": "19ab03d86c4a041652819e0e0b70bdd9cb80c845d421c01fd06913cef928d29e"
     },
     {
-      "id": "f185b6ab-3545-4019-9328-d523970e1e3a",
-      "tenant_id": "f4474651881c4954b6f083b0ae19008b",
+      "id": "85f2b09c-b280-46ed-bbdd-aba65798f952",
+      "tenant_id": "c0465a9b95c44b9981d8d87015d2f21c",
       "agent_id": "support-bot",
-      "api_key_id": "3fd5cc01fc544fdbbf7e4fa64f15eab0",
+      "api_key_id": "af998343149246acb3856b7df383f6b1",
+      "action": "crm.read_customer",
+      "params": {
+        "id": "C-013"
+      },
+      "verdict": "TRANSFORM",
+      "would_verdict": null,
+      "reason": "redacted sensitive data in response (ssn)",
+      "matched_rule": "",
+      "matched_layer": "response_content",
+      "policy_version": "sim-v1",
+      "policy_etag": 1,
+      "mode": "enforce",
+      "findings": [
+        "result.customer.ssn"
+      ],
+      "latency_ms": 0.262,
+      "layer_timings": {
+        "response_rules": 3.9,
+        "response_content": 258.5
+      },
+      "metadata": {
+        "phase": "response"
+      },
+      "issued_at": 1781324166.7029138,
+      "chain_seq": 23,
+      "prev_hash": "c26bc482b77fb3e3117e90c77eccaf563cacb7cd790d2794620e27d103167e1d",
+      "row_hash": "70857d3bf15852ae275abe61f66e04ae438d01cd495acae889a8f27f6893f401",
+      "signature": "fddb3ae434ed6f7d938180b691307af770cdfb53b2b05a5c09cfb751f2851faf"
+    },
+    {
+      "id": "0704d1a6-fdea-40d4-81a9-c237850c2d34",
+      "tenant_id": "c0465a9b95c44b9981d8d87015d2f21c",
+      "agent_id": "support-bot",
+      "api_key_id": "af998343149246acb3856b7df383f6b1",
       "action": "crm.read_customer",
       "params": {
         "id": "C-013"
@@ -553,28 +587,28 @@
       "policy_etag": 1,
       "mode": "enforce",
       "findings": [],
-      "latency_ms": 0.117,
+      "latency_ms": 0.234,
       "layer_timings": {
-        "freeze": 45.8,
-        "rules": 39.6,
-        "limits": 1.2,
-        "content": 18.6,
-        "behavior": 12.1
+        "freeze": 127.4,
+        "rules": 60.9,
+        "limits": 1.3,
+        "content": 26.9,
+        "behavior": 17.2
       },
       "metadata": {
         "agent_verified": true
       },
-      "issued_at": 1781217519.5630195,
-      "chain_seq": 21,
-      "prev_hash": "9dc5db0ec7800cec43d7ec35058705553d479cb1280aa9d5d6a3f4203d5d2b0a",
-      "row_hash": "e164eb8116b55118e6d0101557d6cd9ee04c016fe10436c0a3b0d65f0a84104f",
-      "signature": "4e0ad9740236ac8b576bdde02957e0f80f7da90fb8d560b8ee594274b1a8796f"
+      "issued_at": 1781324166.6939564,
+      "chain_seq": 22,
+      "prev_hash": "2cb1a535ca28ab6fa6e606820edb01bd9cb9e9c006ba5a5793c0118967cba0f9",
+      "row_hash": "c26bc482b77fb3e3117e90c77eccaf563cacb7cd790d2794620e27d103167e1d",
+      "signature": "bf2d0c086b13cfcb476d5ac5166cc555ce13049143be5ba2fc496e1fae2f5fa4"
     },
     {
-      "id": "c2e08558-217e-4338-a43b-b10300cd0813",
-      "tenant_id": "f4474651881c4954b6f083b0ae19008b",
+      "id": "2468bfd3-2ae0-43a1-ab0e-5fe50cf82a84",
+      "tenant_id": "c0465a9b95c44b9981d8d87015d2f21c",
       "agent_id": "support-bot",
-      "api_key_id": "3fd5cc01fc544fdbbf7e4fa64f15eab0",
+      "api_key_id": "af998343149246acb3856b7df383f6b1",
       "action": "payments.refund",
       "params": {
         "amount": "9999",
@@ -589,57 +623,119 @@
       "policy_etag": 1,
       "mode": "enforce",
       "findings": [],
-      "latency_ms": 0.426,
+      "latency_ms": 0.69,
       "layer_timings": {
-        "freeze": 50.1,
-        "rules": 256.5,
-        "limits": 119.6
+        "freeze": 100.4,
+        "rules": 407.1,
+        "limits": 182.5
       },
       "metadata": {
         "agent_verified": true
       },
-      "issued_at": 1781217519.5580132,
-      "chain_seq": 20,
-      "prev_hash": "fd36f857a6146ef2c97abe1224c5f163683b6bcc980f50cb80f8ed231c345710",
-      "row_hash": "9dc5db0ec7800cec43d7ec35058705553d479cb1280aa9d5d6a3f4203d5d2b0a",
-      "signature": "83bf3f0c521d6cc259bc7ef36b60c66a72e209caf747790b33b4c672dd2247ef"
-    },
-    {
-      "id": "715e52b4-a673-48e7-b398-c5225f211f9c",
-      "tenant_id": "f4474651881c4954b6f083b0ae19008b",
-      "agent_id": "support-bot",
-      "api_key_id": "3fd5cc01fc544fdbbf7e4fa64f15eab0",
-      "action": "email.send",
-      "params": {
-        "body": "[REDACTED]",
-        "to": "ok@corp.example"
-      },
-      "verdict": "DENY",
-      "would_verdict": null,
-      "reason": "blocked: sensitive data in params (credit_card)",
-      "matched_rule": "email_company_domains_only",
-      "matched_layer": "content",
-      "policy_version": "sim-v1",
-      "policy_etag": 1,
-      "mode": "enforce",
-      "findings": [
-        "params.body"
-      ],
-      "latency_ms": 0.438,
-      "layer_timings": {
-        "freeze": 46.6,
-        "rules": 63.8,
-        "limits": 79.5,
-        "content": 247.7
-      },
-      "metadata": {
-        "agent_verified": true
-      },
-      "issued_at": 1781217519.551444,
-      "chain_seq": 19,
-      "prev_hash": "8178a7495cd1f7b99a418cd94a95c1075ce8a8b7618ebe142db6d36cda5ee1df",
-      "row_hash": "fd36f857a6146ef2c97abe1224c5f163683b6bcc980f50cb80f8ed231c345710",
-      "signature": "660fe3f57066d3c5cac397b0d586bbd9df54fcb7f05eb47b57b8f027fca39562"
+      "issued_at": 1781324166.6870453,
+      "chain_seq": 21,
+      "prev_hash": "4dfcee900ca0e21909d63e7321a1c83df016606ff6094147ebc1731198c2e4f6",
+      "row_hash": "2cb1a535ca28ab6fa6e606820edb01bd9cb9e9c006ba5a5793c0118967cba0f9",
+      "signature": "1d00898a0ce3d4b330df9c2c3e5b55ba217e8bf6a53d2d32e933bcddee46f697"
     }
-  ]
+  ],
+  "simulate": {
+    "draft_changes": [
+      "allow_crm_reads: drop crm.read_customer (full record reads no longer auto-allowed)",
+      "payouts_need_a_human -> payouts_blocked: payments.payout now DENY, not REQUIRE_APPROVAL"
+    ],
+    "result": {
+      "replayed": 30,
+      "changed": 10,
+      "by_transition": {
+        "ALLOW->DENY": 2,
+        "TRANSFORM->DENY": 2,
+        "DENY->ALLOW": 2,
+        "REQUIRE_APPROVAL->DENY": 1,
+        "DENY->REQUIRE_APPROVAL": 3
+      },
+      "samples": [
+        {
+          "id": "5c546d55-1889-44ba-83ba-9db23fad25f1",
+          "action": "crm.read_customer",
+          "agent_id": "support-bot",
+          "old": "ALLOW",
+          "new": "DENY",
+          "new_rule": "default"
+        },
+        {
+          "id": "51722c50-d2f0-41aa-acb0-12dd893f302e",
+          "action": "crm.read_customer",
+          "agent_id": "support-bot",
+          "old": "TRANSFORM",
+          "new": "DENY",
+          "new_rule": "default"
+        },
+        {
+          "id": "5f099f09-0db0-452e-b248-02168498380e",
+          "action": "http.request",
+          "agent_id": "support-bot",
+          "old": "DENY",
+          "new": "ALLOW",
+          "new_rule": "egress_allow_list"
+        },
+        {
+          "id": "4d93e220-cc81-4b51-abe4-8a132e94bdb1",
+          "action": "email.send",
+          "agent_id": "support-bot",
+          "old": "DENY",
+          "new": "ALLOW",
+          "new_rule": "email_company_domains_only"
+        },
+        {
+          "id": "0704d1a6-fdea-40d4-81a9-c237850c2d34",
+          "action": "crm.read_customer",
+          "agent_id": "support-bot",
+          "old": "ALLOW",
+          "new": "DENY",
+          "new_rule": "default"
+        },
+        {
+          "id": "85f2b09c-b280-46ed-bbdd-aba65798f952",
+          "action": "crm.read_customer",
+          "agent_id": "support-bot",
+          "old": "TRANSFORM",
+          "new": "DENY",
+          "new_rule": "default"
+        },
+        {
+          "id": "8e6cda46-9ade-4280-935e-e763100c82ce",
+          "action": "payments.payout",
+          "agent_id": "support-bot",
+          "old": "REQUIRE_APPROVAL",
+          "new": "DENY",
+          "new_rule": "payouts_blocked"
+        },
+        {
+          "id": "4278619a-4c55-4ac3-b23b-adac9303a019",
+          "action": "crm.delete_customer",
+          "agent_id": "support-bot",
+          "old": "DENY",
+          "new": "REQUIRE_APPROVAL",
+          "new_rule": "deletes_need_a_human"
+        },
+        {
+          "id": "1cc017b5-4879-47b6-9f16-c3a933b52ea0",
+          "action": "crm.delete_customer",
+          "agent_id": "support-bot",
+          "old": "DENY",
+          "new": "REQUIRE_APPROVAL",
+          "new_rule": "deletes_need_a_human"
+        },
+        {
+          "id": "49264c22-5d40-4a5b-95a8-d9d166f7a7d7",
+          "action": "crm.delete_customer",
+          "agent_id": "support-bot",
+          "old": "DENY",
+          "new": "REQUIRE_APPROVAL",
+          "new_rule": "deletes_need_a_human"
+        }
+      ]
+    }
+  }
 }

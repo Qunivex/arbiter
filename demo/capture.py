@@ -111,6 +111,35 @@ def main() -> None:
     captured["chain"] = admin(cfg, "GET", f"/admin/v1/tenants/{tenant['id']}/verify-chain")
     captured["audit"] = admin(cfg, "GET", f"/admin/v1/audit?tenant_id={tenant['id']}&limit=10")
 
+    # simulate vs history: a tightened draft policy, replayed against the
+    # real decisions just recorded above (none of this touches production)
+    draft_src = policy_src.replace(
+        "action: [crm.list_customers, crm.read_customer, vault.read]\n"
+        "    verdict: ALLOW\n"
+        "    reason: read-only internal access (reading a secret is fine; exfiltrating it is not)",
+        "action: [crm.list_customers, vault.read]\n"
+        "    verdict: ALLOW\n"
+        "    reason: read-only internal access -- full customer records no longer auto-allowed"
+    ).replace(
+        "  - name: payouts_need_a_human\n"
+        "    action: payments.payout\n"
+        "    verdict: REQUIRE_APPROVAL\n"
+        "    reason: external payouts always need a human\n"
+        "    require_approval: {timeout_minutes: 10, grant_ttl_seconds: 300}",
+        "  - name: payouts_blocked\n"
+        "    action: payments.payout\n"
+        "    verdict: DENY\n"
+        "    reason: external payouts disabled while under review"
+    )
+    captured["simulate"] = {
+        "draft_changes": [
+            "allow_crm_reads: drop crm.read_customer (full record reads no longer auto-allowed)",
+            "payouts_need_a_human -> payouts_blocked: payments.payout now DENY, not REQUIRE_APPROVAL",
+        ],
+        "result": admin(cfg, "POST", f"/admin/v1/tenants/{tenant['id']}/simulate",
+                        {"source": draft_src, "limit": 1000}),
+    }
+
     out_path = os.path.join(HERE, "captured.json")
     with open(out_path, "w") as f:
         json.dump(captured, f, indent=2)

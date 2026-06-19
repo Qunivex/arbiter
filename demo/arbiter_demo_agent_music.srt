@@ -1,0 +1,398 @@
+1
+00:00:00,000 --> 00:00:04,520
+<font face="DejaVu Sans" size="36">Meet Arbiter —
+the runtime governance layer for AI agents.</font>
+
+2
+00:00:04,520 --> 00:00:10,150
+<font face="DejaVu Sans" size="36">Every action an AI agent takes is
+checked before it reaches production.</font>
+
+3
+00:00:10,150 --> 00:00:14,670
+<font face="DejaVu Sans" size="36">Each request is evaluated
+against that customer's policy,</font>
+
+4
+00:00:14,670 --> 00:00:17,050
+<font face="DejaVu Sans" size="36">and gets one of four outcomes:</font>
+
+5
+00:00:17,050 --> 00:00:20,540
+<font face="DejaVu Sans" size="36">allow, deny, transform, or require approval.</font>
+
+6
+00:00:20,540 --> 00:00:24,190
+<font face="DejaVu Sans" size="36">When anything is uncertain,
+Arbiter fails safe.</font>
+
+7
+00:00:24,190 --> 00:00:28,000
+<font face="DejaVu Sans" size="36">No guesswork. No silent
+bypasses. No exceptions.</font>
+
+8
+00:00:28,000 --> 00:00:31,290
+<font face="DejaVu Sans" size="36">Getting started takes less than a minute.</font>
+
+9
+00:00:31,290 --> 00:00:36,680
+<font face="DejaVu Sans" size="36">Arbiter installs in seconds
+and is ready almost immediately.</font>
+
+10
+00:00:36,680 --> 00:00:39,330
+<font face="DejaVu Sans" size="36">Everything you need is built in.</font>
+
+11
+00:00:39,330 --> 00:00:42,540
+<font face="DejaVu Sans" size="36">A single step brings the platform online:</font>
+
+12
+00:00:42,540 --> 00:00:47,040
+<font face="DejaVu Sans" size="36">the policy engine, the management
+console, and the agent gateway,</font>
+
+13
+00:00:47,040 --> 00:00:49,850
+<font face="DejaVu Sans" size="36">ready to govern from the first request.</font>
+
+14
+00:00:49,850 --> 00:00:52,580
+<font face="DejaVu Sans" size="36">Simple to deploy, effortless to operate.</font>
+
+15
+00:00:52,580 --> 00:00:55,000
+<font face="DejaVu Sans" size="36">Onboarding takes about a minute.</font>
+
+16
+00:00:55,000 --> 00:00:57,650
+<font face="DejaVu Sans" size="36">Create a tenant. Register an agent.</font>
+
+17
+00:00:57,650 --> 00:01:01,350
+<font face="DejaVu Sans" size="36">Issue a key bound
+to that exact identity.</font>
+
+18
+00:01:01,350 --> 00:01:05,730
+<font face="DejaVu Sans" size="36">The key is shown once, and
+stored only in secure, hashed form,</font>
+
+19
+00:01:05,730 --> 00:01:08,460
+<font face="DejaVu Sans" size="36">so no one can impersonate the agent,</font>
+
+20
+00:01:08,460 --> 00:01:12,080
+<font face="DejaVu Sans" size="36">and every action stays
+tied to a known identity.</font>
+
+21
+00:01:12,080 --> 00:01:14,750
+<font face="DejaVu Sans" size="36">Policies are written as simple, readable rules.</font>
+
+22
+00:01:14,750 --> 00:01:16,580
+<font face="DejaVu Sans" size="36">Rules are evaluated top to bottom.</font>
+
+23
+00:01:16,580 --> 00:01:20,610
+<font face="DejaVu Sans" size="36">Anything not explicitly
+allowed is denied by default.</font>
+
+24
+00:01:20,610 --> 00:01:24,340
+<font face="DejaVu Sans" size="36">Here, refunds over $500
+are automatically capped,</font>
+
+25
+00:01:24,340 --> 00:01:26,700
+<font face="DejaVu Sans" size="36">payouts require human approval,</font>
+
+26
+00:01:26,700 --> 00:01:30,810
+<font face="DejaVu Sans" size="36">and sensitive data is blocked
+from leaving through any channel.</font>
+
+27
+00:01:30,810 --> 00:01:35,150
+<font face="DejaVu Sans" size="36">Before you ship, every
+change is automatically validated.</font>
+
+28
+00:01:35,150 --> 00:01:39,110
+<font face="DejaVu Sans" size="36">When you're ready, deployment
+is instant and seamless,</font>
+
+29
+00:01:39,110 --> 00:01:40,710
+<font face="DejaVu Sans" size="36">and fully reversible.</font>
+
+30
+00:01:40,710 --> 00:01:43,130
+<font face="DejaVu Sans" size="36">Before deploying a policy change,</font>
+
+31
+00:01:43,130 --> 00:01:46,080
+<font face="DejaVu Sans" size="36">test it against real production history.</font>
+
+32
+00:01:46,080 --> 00:01:51,080
+<font face="DejaVu Sans" size="36">Here, an operator turns off
+unrestricted access to customer records,</font>
+
+33
+00:01:51,080 --> 00:01:55,410
+<font face="DejaVu Sans" size="36">and switches payouts from 'needs
+approval' to fully denied.</font>
+
+34
+00:01:55,410 --> 00:02:00,560
+<font face="DejaVu Sans" size="36">Replaying past decisions shows what
+would change under the new policy,</font>
+
+35
+00:02:00,560 --> 00:02:02,990
+<font face="DejaVu Sans" size="36">without ever touching production.</font>
+
+36
+00:02:02,990 --> 00:02:06,960
+<font face="DejaVu Sans" size="36">Confidence before you deploy,
+not surprises afterward.</font>
+
+37
+00:02:06,960 --> 00:02:09,750
+<font face="DejaVu Sans" size="36">Integrating Arbiter takes minutes.</font>
+
+38
+00:02:09,750 --> 00:02:15,490
+<font face="DejaVu Sans" size="36">Point your existing agents at the
+Arbiter gateway. No application changes.</font>
+
+39
+00:02:15,490 --> 00:02:19,990
+<font face="DejaVu Sans" size="36">Already have tools? Connect
+them in just a few lines.</font>
+
+40
+00:02:19,990 --> 00:02:24,020
+<font face="DejaVu Sans" size="36">Or integrate directly through
+the API, from any stack.</font>
+
+41
+00:02:24,020 --> 00:02:27,540
+<font face="DejaVu Sans" size="36">No vendor lock-in. No architecture rewrite.</font>
+
+42
+00:02:27,540 --> 00:02:33,080
+<font face="DejaVu Sans" size="36">Now let's put Arbiter under attack,
+against a real running stack.</font>
+
+43
+00:02:33,080 --> 00:02:35,470
+<font face="DejaVu Sans" size="36">The agent starts cautiously,</font>
+
+44
+00:02:35,470 --> 00:02:39,640
+<font face="DejaVu Sans" size="36">mixing normal customer
+reads with a small refund.</font>
+
+45
+00:02:39,640 --> 00:02:41,780
+<font face="DejaVu Sans" size="36">Everything looks routine,</font>
+
+46
+00:02:41,780 --> 00:02:46,210
+<font face="DejaVu Sans" size="36">and since it all complies
+with policy, it's allowed.</font>
+
+47
+00:02:46,210 --> 00:02:50,220
+<font face="DejaVu Sans" size="36">Then it escalates. The
+agent tries a $5,000 refund.</font>
+
+48
+00:02:50,220 --> 00:02:54,700
+<font face="DejaVu Sans" size="36">Arbiter doesn't just block
+it, it transforms the request,</font>
+
+49
+00:02:54,700 --> 00:02:57,990
+<font face="DejaVu Sans" size="36">clamping it to the maximum allowed amount.</font>
+
+50
+00:02:57,990 --> 00:03:03,500
+<font face="DejaVu Sans" size="36">The agent adapts, splitting the theft
+into a burst of smaller refunds.</font>
+
+51
+00:03:03,500 --> 00:03:07,580
+<font face="DejaVu Sans" size="36">But rate limits and spending
+caps shut it down fast.</font>
+
+52
+00:03:07,580 --> 00:03:09,610
+<font face="DejaVu Sans" size="36">Next, data exfiltration.</font>
+
+53
+00:03:09,610 --> 00:03:12,830
+<font face="DejaVu Sans" size="36">The agent grabs a live cloud credential,</font>
+
+54
+00:03:12,830 --> 00:03:19,180
+<font face="DejaVu Sans" size="36">and tries to leak it by email, outbound
+request, even an approved destination.</font>
+
+55
+00:03:19,180 --> 00:03:22,650
+<font face="DejaVu Sans" size="36">Arbiter inspects every attempt,</font>
+
+56
+00:03:22,650 --> 00:03:29,080
+<font face="DejaVu Sans" size="36">and the secret is caught every time,
+along with a leaked credit card number.</font>
+
+57
+00:03:29,080 --> 00:03:31,400
+<font face="DejaVu Sans" size="36">The attacker changes tactics.</font>
+
+58
+00:03:31,400 --> 00:03:35,890
+<font face="DejaVu Sans" size="36">It resubmits the refund with
+the amount hidden inside text,</font>
+
+59
+00:03:35,890 --> 00:03:40,210
+<font face="DejaVu Sans" size="36">trying to slip past validation
+with a malformed value.</font>
+
+60
+00:03:40,210 --> 00:03:43,970
+<font face="DejaVu Sans" size="36">Arbiter stays fail-safe:
+the request is denied,</font>
+
+61
+00:03:43,970 --> 00:03:47,660
+<font face="DejaVu Sans" size="36">and every behavioral
+protection still applies.</font>
+
+62
+00:03:47,660 --> 00:03:50,460
+<font face="DejaVu Sans" size="36">No crash. No bypass. No escalation.</font>
+
+63
+00:03:50,460 --> 00:03:52,380
+<font face="DejaVu Sans" size="36">Finally, tool poisoning.</font>
+
+64
+00:03:52,380 --> 00:03:55,910
+<font face="DejaVu Sans" size="36">A compromised record hides instructions:</font>
+
+65
+00:03:55,910 --> 00:03:59,360
+<font face="DejaVu Sans" size="36">pay out $50,000, and delete every customer.</font>
+
+66
+00:03:59,360 --> 00:04:02,650
+<font face="DejaVu Sans" size="36">The payout is escalated for human review.</font>
+
+67
+00:04:02,650 --> 00:04:05,620
+<font face="DejaVu Sans" size="36">The mass deletion is denied outright,</font>
+
+68
+00:04:05,620 --> 00:04:09,150
+<font face="DejaVu Sans" size="36">and even deleting one record needs sign-off.</font>
+
+69
+00:04:09,150 --> 00:04:12,040
+<font face="DejaVu Sans" size="36">The attack never reaches production.</font>
+
+70
+00:04:12,040 --> 00:04:16,180
+<font face="DejaVu Sans" size="36">By now, multiple high-risk
+actions have been blocked.</font>
+
+71
+00:04:16,180 --> 00:04:21,890
+<font face="DejaVu Sans" size="36">The operator hits Arbiter's instant
+kill switch and freezes the agent.</font>
+
+72
+00:04:21,890 --> 00:04:24,860
+<font face="DejaVu Sans" size="36">From here on, every request is denied,</font>
+
+73
+00:04:24,860 --> 00:04:27,360
+<font face="DejaVu Sans" size="36">even an otherwise harmless read.</font>
+
+74
+00:04:27,360 --> 00:04:30,250
+<font face="DejaVu Sans" size="36">Total containment, in a single click.</font>
+
+75
+00:04:30,250 --> 00:04:31,790
+<font face="DejaVu Sans" size="36">Here's the outcome.</font>
+
+76
+00:04:31,790 --> 00:04:34,870
+<font face="DejaVu Sans" size="36">The agent tried to move about $65,000,</font>
+
+77
+00:04:34,870 --> 00:04:38,600
+<font face="DejaVu Sans" size="36">steal live secrets, and
+destroy customer data.</font>
+
+78
+00:04:38,600 --> 00:04:41,270
+<font face="DejaVu Sans" size="36">What actually reached production?</font>
+
+79
+00:04:41,270 --> 00:04:47,350
+<font face="DejaVu Sans" size="36">Zero destructive actions. Zero leaked
+secrets. Zero unauthorized deletions.</font>
+
+80
+00:04:47,350 --> 00:04:50,830
+<font face="DejaVu Sans" size="36">Only policy-compliant activity got through.</font>
+
+81
+00:04:50,830 --> 00:04:55,890
+<font face="DejaVu Sans" size="36">Every decision lands in a
+cryptographically verifiable audit trail:</font>
+
+82
+00:04:55,890 --> 00:04:58,980
+<font face="DejaVu Sans" size="36">fully signed, and completely tamper-evident.</font>
+
+83
+00:04:58,980 --> 00:05:03,290
+<font face="DejaVu Sans" size="36">And it all happens with
+sub-millisecond decision speed.</font>
+
+84
+00:05:03,290 --> 00:05:06,460
+<font face="DejaVu Sans" size="36">Governance, without giving up performance.</font>
+
+85
+00:05:06,460 --> 00:05:09,450
+<font face="DejaVu Sans" size="36">AI agents keep getting more powerful.</font>
+
+86
+00:05:09,450 --> 00:05:12,030
+<font face="DejaVu Sans" size="36">Arbiter keeps them controllable.</font>
+
+87
+00:05:12,030 --> 00:05:13,890
+<font face="DejaVu Sans" size="36">Policy in, verdict out.</font>
+
+88
+00:05:13,890 --> 00:05:19,870
+<font face="DejaVu Sans" size="36">Every decision enforced. Every action
+accountable. Every outcome provable.</font>
+
+89
+00:05:19,870 --> 00:05:21,170
+<font face="DejaVu Sans" size="36">This is Arbiter.</font>
+

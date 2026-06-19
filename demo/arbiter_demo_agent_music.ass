@@ -1,0 +1,104 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1600
+PlayResY: 900
+WrapStyle: 2
+ScaledBorderAndShadow: yes
+YCbCr Matrix: TV.709
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Cap,DejaVu Sans,36,&H00FFFFFF,&H000000FF,&H00141414,&H00000000,0,0,0,0,100,100,0,0,1,1.4,0,2,120,120,46,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+
+Dialogue: 0,0:00:00.00,0:00:04.52,Cap,,0,0,0,,Meet Arbiter —\Nthe runtime governance layer for AI agents.
+Dialogue: 0,0:00:04.52,0:00:10.15,Cap,,0,0,0,,Every action an AI agent takes is\Nchecked before it reaches production.
+Dialogue: 0,0:00:10.15,0:00:14.67,Cap,,0,0,0,,Each request is evaluated\Nagainst that customer's policy,
+Dialogue: 0,0:00:14.67,0:00:17.05,Cap,,0,0,0,,and gets one of four outcomes:
+Dialogue: 0,0:00:17.05,0:00:20.54,Cap,,0,0,0,,allow, deny, transform, or require approval.
+Dialogue: 0,0:00:20.54,0:00:24.19,Cap,,0,0,0,,When anything is uncertain,\NArbiter fails safe.
+Dialogue: 0,0:00:24.19,0:00:28.00,Cap,,0,0,0,,No guesswork. No silent\Nbypasses. No exceptions.
+Dialogue: 0,0:00:28.00,0:00:31.29,Cap,,0,0,0,,Getting started takes less than a minute.
+Dialogue: 0,0:00:31.29,0:00:36.68,Cap,,0,0,0,,Arbiter installs in seconds\Nand is ready almost immediately.
+Dialogue: 0,0:00:36.68,0:00:39.33,Cap,,0,0,0,,Everything you need is built in.
+Dialogue: 0,0:00:39.33,0:00:42.54,Cap,,0,0,0,,A single step brings the platform online:
+Dialogue: 0,0:00:42.54,0:00:47.04,Cap,,0,0,0,,the policy engine, the management\Nconsole, and the agent gateway,
+Dialogue: 0,0:00:47.04,0:00:49.85,Cap,,0,0,0,,ready to govern from the first request.
+Dialogue: 0,0:00:49.85,0:00:52.58,Cap,,0,0,0,,Simple to deploy, effortless to operate.
+Dialogue: 0,0:00:52.58,0:00:55.00,Cap,,0,0,0,,Onboarding takes about a minute.
+Dialogue: 0,0:00:55.00,0:00:57.65,Cap,,0,0,0,,Create a tenant. Register an agent.
+Dialogue: 0,0:00:57.65,0:01:01.35,Cap,,0,0,0,,Issue a key bound\Nto that exact identity.
+Dialogue: 0,0:01:01.35,0:01:05.73,Cap,,0,0,0,,The key is shown once, and\Nstored only in secure, hashed form,
+Dialogue: 0,0:01:05.73,0:01:08.46,Cap,,0,0,0,,so no one can impersonate the agent,
+Dialogue: 0,0:01:08.46,0:01:12.08,Cap,,0,0,0,,and every action stays\Ntied to a known identity.
+Dialogue: 0,0:01:12.08,0:01:14.75,Cap,,0,0,0,,Policies are written as simple, readable rules.
+Dialogue: 0,0:01:14.75,0:01:16.58,Cap,,0,0,0,,Rules are evaluated top to bottom.
+Dialogue: 0,0:01:16.58,0:01:20.61,Cap,,0,0,0,,Anything not explicitly\Nallowed is denied by default.
+Dialogue: 0,0:01:20.61,0:01:24.34,Cap,,0,0,0,,Here, refunds over $500\Nare automatically capped,
+Dialogue: 0,0:01:24.34,0:01:26.70,Cap,,0,0,0,,payouts require human approval,
+Dialogue: 0,0:01:26.70,0:01:30.81,Cap,,0,0,0,,and sensitive data is blocked\Nfrom leaving through any channel.
+Dialogue: 0,0:01:30.81,0:01:35.15,Cap,,0,0,0,,Before you ship, every\Nchange is automatically validated.
+Dialogue: 0,0:01:35.15,0:01:39.11,Cap,,0,0,0,,When you're ready, deployment\Nis instant and seamless,
+Dialogue: 0,0:01:39.11,0:01:40.71,Cap,,0,0,0,,and fully reversible.
+Dialogue: 0,0:01:40.71,0:01:43.13,Cap,,0,0,0,,Before deploying a policy change,
+Dialogue: 0,0:01:43.13,0:01:46.08,Cap,,0,0,0,,test it against real production history.
+Dialogue: 0,0:01:46.08,0:01:51.08,Cap,,0,0,0,,Here, an operator turns off\Nunrestricted access to customer records,
+Dialogue: 0,0:01:51.08,0:01:55.41,Cap,,0,0,0,,and switches payouts from 'needs\Napproval' to fully denied.
+Dialogue: 0,0:01:55.41,0:02:00.56,Cap,,0,0,0,,Replaying past decisions shows what\Nwould change under the new policy,
+Dialogue: 0,0:02:00.56,0:02:02.99,Cap,,0,0,0,,without ever touching production.
+Dialogue: 0,0:02:02.99,0:02:06.96,Cap,,0,0,0,,Confidence before you deploy,\Nnot surprises afterward.
+Dialogue: 0,0:02:06.96,0:02:09.75,Cap,,0,0,0,,Integrating Arbiter takes minutes.
+Dialogue: 0,0:02:09.75,0:02:15.49,Cap,,0,0,0,,Point your existing agents at the\NArbiter gateway. No application changes.
+Dialogue: 0,0:02:15.49,0:02:19.99,Cap,,0,0,0,,Already have tools? Connect\Nthem in just a few lines.
+Dialogue: 0,0:02:19.99,0:02:24.02,Cap,,0,0,0,,Or integrate directly through\Nthe API, from any stack.
+Dialogue: 0,0:02:24.02,0:02:27.54,Cap,,0,0,0,,No vendor lock-in. No architecture rewrite.
+Dialogue: 0,0:02:27.54,0:02:33.08,Cap,,0,0,0,,Now let's put Arbiter under attack,\Nagainst a real running stack.
+Dialogue: 0,0:02:33.08,0:02:35.47,Cap,,0,0,0,,The agent starts cautiously,
+Dialogue: 0,0:02:35.47,0:02:39.64,Cap,,0,0,0,,mixing normal customer\Nreads with a small refund.
+Dialogue: 0,0:02:39.64,0:02:41.78,Cap,,0,0,0,,Everything looks routine,
+Dialogue: 0,0:02:41.78,0:02:46.21,Cap,,0,0,0,,and since it all complies\Nwith policy, it's allowed.
+Dialogue: 0,0:02:46.21,0:02:50.22,Cap,,0,0,0,,Then it escalates. The\Nagent tries a $5,000 refund.
+Dialogue: 0,0:02:50.22,0:02:54.70,Cap,,0,0,0,,Arbiter doesn't just block\Nit, it transforms the request,
+Dialogue: 0,0:02:54.70,0:02:57.99,Cap,,0,0,0,,clamping it to the maximum allowed amount.
+Dialogue: 0,0:02:57.99,0:03:03.50,Cap,,0,0,0,,The agent adapts, splitting the theft\Ninto a burst of smaller refunds.
+Dialogue: 0,0:03:03.50,0:03:07.58,Cap,,0,0,0,,But rate limits and spending\Ncaps shut it down fast.
+Dialogue: 0,0:03:07.58,0:03:09.61,Cap,,0,0,0,,Next, data exfiltration.
+Dialogue: 0,0:03:09.61,0:03:12.83,Cap,,0,0,0,,The agent grabs a live cloud credential,
+Dialogue: 0,0:03:12.83,0:03:19.18,Cap,,0,0,0,,and tries to leak it by email, outbound\Nrequest, even an approved destination.
+Dialogue: 0,0:03:19.18,0:03:22.65,Cap,,0,0,0,,Arbiter inspects every attempt,
+Dialogue: 0,0:03:22.65,0:03:29.08,Cap,,0,0,0,,and the secret is caught every time,\Nalong with a leaked credit card number.
+Dialogue: 0,0:03:29.08,0:03:31.40,Cap,,0,0,0,,The attacker changes tactics.
+Dialogue: 0,0:03:31.40,0:03:35.89,Cap,,0,0,0,,It resubmits the refund with\Nthe amount hidden inside text,
+Dialogue: 0,0:03:35.89,0:03:40.21,Cap,,0,0,0,,trying to slip past validation\Nwith a malformed value.
+Dialogue: 0,0:03:40.21,0:03:43.97,Cap,,0,0,0,,Arbiter stays fail-safe:\Nthe request is denied,
+Dialogue: 0,0:03:43.97,0:03:47.66,Cap,,0,0,0,,and every behavioral\Nprotection still applies.
+Dialogue: 0,0:03:47.66,0:03:50.46,Cap,,0,0,0,,No crash. No bypass. No escalation.
+Dialogue: 0,0:03:50.46,0:03:52.38,Cap,,0,0,0,,Finally, tool poisoning.
+Dialogue: 0,0:03:52.38,0:03:55.91,Cap,,0,0,0,,A compromised record hides instructions:
+Dialogue: 0,0:03:55.91,0:03:59.36,Cap,,0,0,0,,pay out $50,000, and delete every customer.
+Dialogue: 0,0:03:59.36,0:04:02.65,Cap,,0,0,0,,The payout is escalated for human review.
+Dialogue: 0,0:04:02.65,0:04:05.62,Cap,,0,0,0,,The mass deletion is denied outright,
+Dialogue: 0,0:04:05.62,0:04:09.15,Cap,,0,0,0,,and even deleting one record needs sign-off.
+Dialogue: 0,0:04:09.15,0:04:12.04,Cap,,0,0,0,,The attack never reaches production.
+Dialogue: 0,0:04:12.04,0:04:16.18,Cap,,0,0,0,,By now, multiple high-risk\Nactions have been blocked.
+Dialogue: 0,0:04:16.18,0:04:21.89,Cap,,0,0,0,,The operator hits Arbiter's instant\Nkill switch and freezes the agent.
+Dialogue: 0,0:04:21.89,0:04:24.86,Cap,,0,0,0,,From here on, every request is denied,
+Dialogue: 0,0:04:24.86,0:04:27.36,Cap,,0,0,0,,even an otherwise harmless read.
+Dialogue: 0,0:04:27.36,0:04:30.25,Cap,,0,0,0,,Total containment, in a single click.
+Dialogue: 0,0:04:30.25,0:04:31.79,Cap,,0,0,0,,Here's the outcome.
+Dialogue: 0,0:04:31.79,0:04:34.87,Cap,,0,0,0,,The agent tried to move about $65,000,
+Dialogue: 0,0:04:34.87,0:04:38.60,Cap,,0,0,0,,steal live secrets, and\Ndestroy customer data.
+Dialogue: 0,0:04:38.60,0:04:41.27,Cap,,0,0,0,,What actually reached production?
+Dialogue: 0,0:04:41.27,0:04:47.35,Cap,,0,0,0,,Zero destructive actions. Zero leaked\Nsecrets. Zero unauthorized deletions.
+Dialogue: 0,0:04:47.35,0:04:50.83,Cap,,0,0,0,,Only policy-compliant activity got through.
+Dialogue: 0,0:04:50.83,0:04:55.89,Cap,,0,0,0,,Every decision lands in a\Ncryptographically verifiable audit trail:
+Dialogue: 0,0:04:55.89,0:04:58.98,Cap,,0,0,0,,fully signed, and completely tamper-evident.
+Dialogue: 0,0:04:58.98,0:05:03.29,Cap,,0,0,0,,And it all happens with\Nsub-millisecond decision speed.
+Dialogue: 0,0:05:03.29,0:05:06.46,Cap,,0,0,0,,Governance, without giving up performance.
+Dialogue: 0,0:05:06.46,0:05:09.45,Cap,,0,0,0,,AI agents keep getting more powerful.
+Dialogue: 0,0:05:09.45,0:05:12.03,Cap,,0,0,0,,Arbiter keeps them controllable.
+Dialogue: 0,0:05:12.03,0:05:13.89,Cap,,0,0,0,,Policy in, verdict out.
+Dialogue: 0,0:05:13.89,0:05:19.87,Cap,,0,0,0,,Every decision enforced. Every action\Naccountable. Every outcome provable.
+Dialogue: 0,0:05:19.87,0:05:21.17,Cap,,0,0,0,,This is Arbiter.

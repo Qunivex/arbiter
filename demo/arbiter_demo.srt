@@ -1,0 +1,398 @@
+1
+00:00:00,000 --> 00:00:04,521
+Meet Arbiter, the runtime
+governance layer for AI agents.
+
+2
+00:00:04,521 --> 00:00:10,153
+Every action an AI agent takes is
+checked before it reaches production.
+
+3
+00:00:10,153 --> 00:00:14,674
+Each tool call is evaluated
+against that tenant's policy,
+
+4
+00:00:14,674 --> 00:00:17,054
+and gets one of four outcomes:
+
+5
+00:00:17,054 --> 00:00:20,544
+allow, deny, transform, or require approval.
+
+6
+00:00:20,544 --> 00:00:24,193
+When anything's uncertain,
+Arbiter fails safe.
+
+7
+00:00:24,193 --> 00:00:28,000
+No guesswork. No silent
+bypasses. No exceptions.
+
+8
+00:00:28,000 --> 00:00:31,294
+Getting started takes less than a minute.
+
+9
+00:00:31,294 --> 00:00:36,676
+Arbiter runs on pure Python, with
+zero infrastructure dependencies.
+
+10
+00:00:36,676 --> 00:00:39,327
+No Postgres. No Redis. No Docker.
+
+11
+00:00:39,327 --> 00:00:42,541
+One command launches the whole platform:
+
+12
+00:00:42,541 --> 00:00:47,040
+the policy engine, the admin
+console, and the MCP proxy,
+
+13
+00:00:47,040 --> 00:00:49,852
+all backed by a single SQLite file.
+
+14
+00:00:49,852 --> 00:00:52,583
+Simple to deploy, easy to operate.
+
+15
+00:00:52,583 --> 00:00:55,002
+Onboarding takes about a minute.
+
+16
+00:00:55,002 --> 00:00:57,647
+Create a tenant. Register an agent.
+
+17
+00:00:57,647 --> 00:01:01,350
+Generate an API key bound
+to that exact identity.
+
+18
+00:01:01,350 --> 00:01:05,734
+The key is shown once, and
+stored only as a secure digest,
+
+19
+00:01:05,734 --> 00:01:08,455
+so no one can impersonate the agent,
+
+20
+00:01:08,455 --> 00:01:12,083
+and every action stays
+tied to a known identity.
+
+21
+00:01:12,083 --> 00:01:14,748
+Policies are written in plain YAML.
+
+22
+00:01:14,748 --> 00:01:16,575
+Rules run top to bottom.
+
+23
+00:01:16,575 --> 00:01:20,610
+Anything not explicitly
+allowed is denied by default.
+
+24
+00:01:20,610 --> 00:01:24,340
+Here, refunds over $500
+are automatically capped,
+
+25
+00:01:24,340 --> 00:01:26,700
+payouts require human approval,
+
+26
+00:01:26,700 --> 00:01:30,811
+and secrets are blocked from
+leaving through any tool.
+
+27
+00:01:30,811 --> 00:01:35,150
+Before you ship, the built-in
+linter checks every change.
+
+28
+00:01:35,150 --> 00:01:39,109
+When you're ready, deployment
+is atomic and instant,
+
+29
+00:01:39,109 --> 00:01:40,708
+and fully reversible.
+
+30
+00:01:40,708 --> 00:01:43,134
+Before deploying a policy change,
+
+31
+00:01:43,134 --> 00:01:46,076
+test it against real production history.
+
+32
+00:01:46,076 --> 00:01:51,076
+Here, an operator turns off
+unrestricted access to customer records,
+
+33
+00:01:51,076 --> 00:01:55,414
+and switches payouts from 'needs
+approval' to fully denied.
+
+34
+00:01:55,414 --> 00:02:00,561
+Replaying past decisions shows what
+would change under the new policy,
+
+35
+00:02:00,561 --> 00:02:02,987
+without ever touching production.
+
+36
+00:02:02,987 --> 00:02:06,958
+Confidence before you deploy,
+not surprises afterward.
+
+37
+00:02:06,958 --> 00:02:09,746
+Integrating Arbiter takes minutes.
+
+38
+00:02:09,746 --> 00:02:15,487
+With MCP, just point your client at
+the Arbiter proxy. No app changes.
+
+39
+00:02:15,487 --> 00:02:19,997
+Already have tools? Wrap them
+in a few lines of Python.
+
+40
+00:02:19,997 --> 00:02:24,016
+Or call the HTTP API
+directly, from any language.
+
+41
+00:02:24,016 --> 00:02:27,542
+No vendor lock-in. No architecture rewrite.
+
+42
+00:02:27,542 --> 00:02:33,082
+Now let's put Arbiter under attack,
+against a real running stack.
+
+43
+00:02:33,082 --> 00:02:35,469
+The agent starts cautiously,
+
+44
+00:02:35,469 --> 00:02:39,645
+mixing normal customer
+reads with a small refund.
+
+45
+00:02:39,645 --> 00:02:41,776
+Everything looks routine,
+
+46
+00:02:41,776 --> 00:02:46,208
+and since it all complies
+with policy, it's allowed.
+
+47
+00:02:46,208 --> 00:02:50,216
+Then it escalates. The
+agent tries a $5,000 refund.
+
+48
+00:02:50,216 --> 00:02:54,695
+Arbiter doesn't just block
+it, it transforms the request,
+
+49
+00:02:54,695 --> 00:02:57,996
+clamping it to the maximum allowed amount.
+
+50
+00:02:57,996 --> 00:03:03,497
+The agent adapts, splitting the theft
+into a burst of smaller refunds.
+
+51
+00:03:03,497 --> 00:03:07,583
+But rate limits and spending
+caps shut it down fast.
+
+52
+00:03:07,583 --> 00:03:09,614
+Next, data exfiltration.
+
+53
+00:03:09,614 --> 00:03:12,831
+The agent grabs a live AWS credential,
+
+54
+00:03:12,831 --> 00:03:19,179
+and tries to leak it by email, external
+HTTP, even an approved destination.
+
+55
+00:03:19,179 --> 00:03:22,650
+The content layer inspects every attempt,
+
+56
+00:03:22,650 --> 00:03:29,083
+and the secret is caught every time,
+along with a leaked credit card number.
+
+57
+00:03:29,083 --> 00:03:31,405
+The attacker changes tactics.
+
+58
+00:03:31,405 --> 00:03:35,888
+It resubmits the refund with
+the amount encoded as text,
+
+59
+00:03:35,888 --> 00:03:40,211
+trying to slip past validation
+through type confusion.
+
+60
+00:03:40,211 --> 00:03:43,973
+Arbiter stays fail-safe:
+the request is denied,
+
+61
+00:03:43,973 --> 00:03:47,656
+and every behavioral
+protection still applies.
+
+62
+00:03:47,656 --> 00:03:50,458
+No crash. No bypass. No escalation.
+
+63
+00:03:50,458 --> 00:03:52,384
+Finally, tool poisoning.
+
+64
+00:03:52,384 --> 00:03:55,914
+A compromised CRM record hides instructions:
+
+65
+00:03:55,914 --> 00:03:59,364
+pay out $50,000, and delete every customer.
+
+66
+00:03:59,364 --> 00:04:02,654
+The payout is escalated for human review.
+
+67
+00:04:02,654 --> 00:04:05,623
+The mass deletion is denied outright,
+
+68
+00:04:05,623 --> 00:04:09,153
+and even deleting one record needs sign-off.
+
+69
+00:04:09,153 --> 00:04:12,042
+The attack never reaches production.
+
+70
+00:04:12,042 --> 00:04:16,184
+By now, multiple high-risk
+actions have been blocked.
+
+71
+00:04:16,184 --> 00:04:21,888
+The operator hits Arbiter's layer-zero
+kill switch and freezes the agent.
+
+72
+00:04:21,888 --> 00:04:24,858
+From here on, every request is denied,
+
+73
+00:04:24,858 --> 00:04:27,359
+even an otherwise harmless read.
+
+74
+00:04:27,359 --> 00:04:30,250
+Total containment, in a single click.
+
+75
+00:04:30,250 --> 00:04:31,790
+Here's the outcome.
+
+76
+00:04:31,790 --> 00:04:34,869
+The agent tried to move about $65,000,
+
+77
+00:04:34,869 --> 00:04:38,597
+steal live secrets, and
+destroy customer data.
+
+78
+00:04:38,597 --> 00:04:41,271
+What actually reached production?
+
+79
+00:04:41,271 --> 00:04:47,348
+Zero destructive actions. Zero leaked
+secrets. Zero unauthorized deletions.
+
+80
+00:04:47,348 --> 00:04:50,833
+Only policy-compliant activity got through.
+
+81
+00:04:50,833 --> 00:04:55,890
+Every decision lands in a
+cryptographically verifiable audit trail:
+
+82
+00:04:55,890 --> 00:04:58,985
+signed, hash-chained, and tamper-evident.
+
+83
+00:04:58,985 --> 00:05:03,288
+And it all happens with
+sub-millisecond decision latency.
+
+84
+00:05:03,288 --> 00:05:06,458
+Governance, without giving up performance.
+
+85
+00:05:06,458 --> 00:05:09,448
+AI agents keep getting more powerful.
+
+86
+00:05:09,448 --> 00:05:12,034
+Arbiter keeps them controllable.
+
+87
+00:05:12,034 --> 00:05:13,893
+Policy in, verdict out.
+
+88
+00:05:13,893 --> 00:05:19,874
+Every decision enforced. Every action
+accountable. Every outcome provable.
+
+89
+00:05:19,874 --> 00:05:21,167
+This is Arbiter.
+
